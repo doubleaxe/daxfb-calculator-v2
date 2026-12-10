@@ -10,6 +10,7 @@ import type { FilterStoreBase } from '#core/stores/FilterStoreBase.js';
 import { FilterStoreBaseImpl, useProvideFilterStoreBase } from '#core/stores/FilterStoreBase.js';
 import { FlowConnectionStateImpl, useProvideFlowConnectionState } from '#core/stores/FlowConnectionState.js';
 import { StatusBarStoreImpl, useProvideStatusBarStore } from '#core/stores/StatusBarStore.js';
+import { ToolbarBarStoreImpl, useProvideToolbarBarStore } from '#core/stores/ToolbarBarStore.js';
 
 export type InternalStoresInitializerOptions = {
     flowChartModel: FlowChartModelBase;
@@ -25,6 +26,8 @@ export default function useInternalStoresInitializer(options: InternalStoresInit
     const factoryPaletteState = useProvideFactoryPaletteState(new FactoryPaletteStateImpl());
 
     const statusBarStore = useProvideStatusBarStore(new StatusBarStoreImpl());
+
+    const toolbarBarStore = useProvideToolbarBarStore(new ToolbarBarStoreImpl());
 
     const debuggerStore = useProvideDebuggerStore(new DebuggerStoreImpl());
 
@@ -43,6 +46,7 @@ export default function useInternalStoresInitializer(options: InternalStoresInit
         flowChartModel,
         flowConnectionState,
         statusBarStore,
+        toolbarBarStore,
         debuggerStore,
         historyManager,
     };

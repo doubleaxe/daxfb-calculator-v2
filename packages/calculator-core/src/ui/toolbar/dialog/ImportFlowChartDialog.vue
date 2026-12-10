@@ -10,6 +10,7 @@ import { ref, useTemplateRef, watch } from 'vue';
 
 import { useHistoryManager } from '#core/game/actions/index.js';
 import { useFlowChartModelBase } from '#core/game/model/index.js';
+import { dialogClass } from '#core/styles/Dialog.js';
 import { useWaitDialogHidden } from '#core/utils/composables/WaitDialogHidden.js';
 import { showError } from '#core/utils/ErrorCollector.js';
 import { loadFlowChart } from '#core/utils/LoadFlowChart.js';
@@ -24,16 +25,6 @@ const loadedFlowChart = ref('');
 const fileName = ref('');
 const inputFile = useTemplateRef<HTMLInputElement>('inputFile');
 const { hideDialogAndWait, onAfterHide } = useWaitDialogHidden(visible);
-
-const dialogClass = css({
-    width: { base: '[100vw]', md: '[100vw]', lg: '[42rem]' },
-    maxWidth: '[100vw]',
-    height: { base: '[100vh]', md: '[100vh]', lg: 'auto' },
-    maxHeight: '[100vh]',
-    margin: '0',
-    display: 'flex',
-    flexDirection: 'column',
-});
 
 const { isSupported: isClipboardSupported } = useClipboard();
 
@@ -65,12 +56,7 @@ async function loadFlowChartFromFile(evt: Event) {
 }
 
 async function load() {
-    const { loaded, errorCollector } = loadFlowChart(
-        flowChartModel,
-        loadedFlowChart.value,
-        fileName,
-        historyManager
-    );
+    const { loaded, errorCollector } = loadFlowChart(flowChartModel, loadedFlowChart.value, fileName, historyManager);
     if (loaded) {
         await hideDialogAndWait();
     }
@@ -90,7 +76,7 @@ watch(visible, (value) => {
         header="Import Flow Chart"
         modal
         dismissable-mask
-        :pt="{ root: { class: dialogClass } }"
+        :pt="{ root: { class: dialogClass() } }"
         @after-hide="onAfterHide"
     >
         <div :class="vstack({ gap: '3', width: 'full' })">

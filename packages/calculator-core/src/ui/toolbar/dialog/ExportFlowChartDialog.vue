@@ -19,6 +19,7 @@ import {
     flowChartNameToFileName,
     useFlowChartModelBase,
 } from '#core/game/model/index.js';
+import { dialogClass } from '#core/styles/Dialog.js';
 
 const EXPORT_FORMATS = [
     { label: 'Raw', value: 'raw' },
@@ -58,16 +59,6 @@ const encoderOptions = computed<FlowChartEncoderOptions>(() => {
             return { url: true };
     }
     return {};
-});
-
-const dialogClass = css({
-    width: { base: '[100vw]', md: '[100vw]', lg: '[52rem]' },
-    maxWidth: '[100vw]',
-    height: { base: '[100vh]', md: '[100vh]', lg: 'auto' },
-    maxHeight: '[100vh]',
-    margin: '0',
-    display: 'flex',
-    flexDirection: 'column',
 });
 
 const { copy, copied, isSupported: isClipboardSupported } = useClipboard();
@@ -120,7 +111,7 @@ watch([exportFormat, exportTarget], debouncedUpdateTargetedFlowChart);
         header="Export Flow Chart"
         modal
         dismissable-mask
-        :pt="{ root: { class: dialogClass } }"
+        :pt="{ root: { class: dialogClass({ size: 'wide' }) } }"
     >
         <div :class="vstack({ gap: '3', width: 'full' })">
             <div :class="hstack({ gap: '2', alignItems: 'flex-end', width: 'full' })">

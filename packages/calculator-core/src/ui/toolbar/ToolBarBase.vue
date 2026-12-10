@@ -21,8 +21,10 @@ import { ref } from 'vue';
 import { useDarkModeStore } from '#core/stores/DarkModeStore.js';
 import { useFactoryPaletteState } from '#core/stores/FactoryPaletteState.js';
 
+import AboutDialogBase from './dialog/AboutDialogBase.vue';
 import ExportFlowChartDialog from './dialog/ExportFlowChartDialog.vue';
 import ImportFlowChartDialog from './dialog/ImportFlowChartDialog.vue';
+import ToolBarMenuBase from './ToolBarMenuBase.vue';
 
 const factoryPaletteState = useFactoryPaletteState();
 const isDark = useDarkModeStore();
@@ -62,72 +64,99 @@ useEventListener(window, 'keydown', handleKeydown);
         <div :class="hstack()">
             <Button
                 aria-label="Toggle palette"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 @click="factoryPaletteState.toggleFactoryPalette()"
             >
-                <PhX v-if="factoryPaletteState.factoryPaletteOpened" />
-                <PhList v-else />
+                <template #icon>
+                    <PhX v-if="factoryPaletteState.factoryPaletteOpened" />
+                    <PhList v-else />
+                </template>
             </Button>
         </div>
         <div :class="hstack({ flex: '[1 1 0%]' })"></div>
         <div :class="hstack()">
             <Button
                 aria-label="Open another window"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 as="a"
                 :href="homeReference"
                 target="_blank"
             >
-                <PhHouse />
+                <template #icon>
+                    <PhHouse />
+                </template>
             </Button>
             <Button
                 aria-label="Import flow chart"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 @click="importDialogVisible = true"
             >
-                <PhArrowSquareIn />
+                <template #icon>
+                    <PhArrowSquareIn />
+                </template>
             </Button>
             <Button
                 aria-label="Export flow chart"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 @click="exportDialogVisible = true"
             >
-                <PhShareFat />
+                <template #icon>
+                    <PhShareFat />
+                </template>
             </Button>
             <Button
                 aria-label="Undo"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 :disabled="!historyManager.canUndo"
                 @click="historyManager.undo()"
             >
-                <PhArrowUUpLeft />
+                <template #icon>
+                    <PhArrowUUpLeft />
+                </template>
             </Button>
             <Button
                 aria-label="Redo"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 :disabled="!historyManager.canRedo"
                 @click="historyManager.redo()"
             >
-                <PhArrowUUpRight />
+                <template #icon>
+                    <PhArrowUUpRight />
+                </template>
             </Button>
             <Button
                 :class="css({ color: isDark ? 'yellow.300' : 'blue.600' })"
                 aria-label="Toggle color scheme"
-                severity="secondary"
-                variant="outlined"
+                severity="contrast"
+                variant="text"
+                rounded
                 @click="isDark = !isDark"
             >
-                <PhSun v-if="isDark" />
-                <PhMoon v-else />
+                <template #icon>
+                    <PhSun v-if="isDark" />
+                    <PhMoon v-else />
+                </template>
             </Button>
+            <slot name="menu">
+                <ToolBarMenuBase />
+            </slot>
         </div>
     </div>
+    <slot name="aboutDialog">
+        <AboutDialogBase />
+    </slot>
     <ImportFlowChartDialog v-model="importDialogVisible" />
     <ExportFlowChartDialog v-model="exportDialogVisible" />
 </template>
