@@ -6,15 +6,17 @@ import type { ActionBase } from './Action.js';
 export class HistoryManagerImpl {
     private readonly __flowChartModel: FlowChartModelBase;
     private __undoStack: ActionBase[];
-    private __undoStackLength = 0;
+    private __undoStackLength: number;
     private __redoStack: ActionBase[];
-    private __redoStackLength = 0;
+    private __redoStackLength: number;
 
     constructor(flowChartModel: FlowChartModelBase) {
         const { makeNonReactive } = reactivity();
         this.__flowChartModel = flowChartModel;
         this.__undoStack = makeNonReactive([]);
+        this.__undoStackLength = 0;
         this.__redoStack = makeNonReactive([]);
+        this.__redoStackLength = 0;
     }
 
     get canUndo() {
@@ -30,6 +32,7 @@ export class HistoryManagerImpl {
         this.__undoStack.push(action);
         this.__undoStackLength++;
         this.__redoStack = [];
+        this.__redoStackLength = 0;
     }
 
     undo() {
@@ -53,6 +56,8 @@ export class HistoryManagerImpl {
     clear() {
         const { makeNonReactive } = reactivity();
         this.__undoStack = makeNonReactive([]);
+        this.__undoStackLength = 0;
         this.__redoStack = makeNonReactive([]);
+        this.__redoStackLength = 0;
     }
 }

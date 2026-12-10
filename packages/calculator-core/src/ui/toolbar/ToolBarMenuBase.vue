@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { PhDotsThreeVertical, PhInfo } from '@phosphor-icons/vue';
+import { ClearFlowChartAction, useHistoryManager } from '@daxfb/core/game/actions/index.js';
+import { PhDotsThreeVertical, PhInfo, PhTrash } from '@phosphor-icons/vue';
 import Button from 'primevue/button';
 import Menu, { type MenuMethods } from 'primevue/menu';
 import type { MenuItem } from 'primevue/menuitem';
@@ -8,9 +9,16 @@ import { computed, useTemplateRef } from 'vue';
 import { useToolbarBarStore } from '#core/stores/ToolbarBarStore.js';
 
 const toolbarBarStore = useToolbarBarStore();
+const historyManager = useHistoryManager();
 const menu = useTemplateRef<MenuMethods | null>('menu');
 
 const items = computed<MenuItem[]>(() => [
+    {
+        label: 'Clear all',
+        iconComponent: PhTrash,
+        command: () => historyManager.execute(new ClearFlowChartAction()),
+    },
+    { separator: true },
     {
         label: 'About',
         iconComponent: PhInfo,
