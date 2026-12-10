@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { useHistoryManager } from '@daxfb/core/game/actions/index.js';
+import { GameIdParam, getCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import { css } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
 import {
     PhArrowSquareIn,
     PhArrowUUpLeft,
     PhArrowUUpRight,
+    PhHouse,
     PhList,
     PhMoon,
     PhShareFat,
@@ -28,6 +30,9 @@ const historyManager = useHistoryManager();
 
 const exportDialogVisible = ref(false);
 const importDialogVisible = ref(false);
+const homeReference = `${[location.protocol, '//', location.host, location.pathname].join(
+    ''
+)}?${GameIdParam}=${getCurrentGameId()}`;
 
 function isEditableTarget(target: EventTarget | null) {
     if (!(target instanceof HTMLElement)) return false;
@@ -67,6 +72,16 @@ useEventListener(window, 'keydown', handleKeydown);
         </div>
         <div :class="hstack({ flex: '[1 1 0%]' })"></div>
         <div :class="hstack()">
+            <Button
+                aria-label="Open another window"
+                severity="secondary"
+                variant="outlined"
+                as="a"
+                :href="homeReference"
+                target="_blank"
+            >
+                <PhHouse />
+            </Button>
             <Button
                 aria-label="Import flow chart"
                 severity="secondary"

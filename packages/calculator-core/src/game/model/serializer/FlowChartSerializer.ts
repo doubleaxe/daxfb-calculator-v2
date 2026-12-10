@@ -1,3 +1,4 @@
+import { GameIdParam, GameSavedParam, getCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import type { Values } from '@daxfb/shared/types/UtilityTypes.js';
 import { decode, encode, fromUint8Array, toUint8Array } from 'js-base64';
 import { deflate, inflate } from 'pako';
@@ -8,8 +9,6 @@ import type { ErrorCollector } from '#core/utils/ErrorCollector.js';
 import type { SerializedFlowChart } from '../internal/ModelSerialized.js';
 
 const HEADER_HEADER = 'DAXFB';
-
-const GAME_SAVED_PARAM = 'gameSaved';
 
 const HEADER_FOOTER = {
     COMPRESSED: 'C',
@@ -48,8 +47,8 @@ export function createFlowChartEncoder(gameData: GameDataBase, options: FlowChar
             const url = getCurrentUrl();
             url.search = '';
             url.hash = '';
-            url.searchParams.set('gameId', gameData.description.name);
-            url.searchParams.set(GAME_SAVED_PARAM, gameSaved);
+            url.searchParams.set(GameIdParam, getCurrentGameId());
+            url.searchParams.set(GameSavedParam, gameSaved);
             return url.toString();
         }
         const shouldEncode = options.compress === true || options.encode === true;
@@ -98,7 +97,7 @@ export function createFlowChartDecoder(shortName: string, errorCollector: ErrorC
         if (!url || !/^https?:\/\//i.test(url)) return undefined;
         let gameSaved: null | string = null;
         try {
-            gameSaved = new URL(url).searchParams.get(GAME_SAVED_PARAM);
+            gameSaved = new URL(url).searchParams.get(GameSavedParam);
         } catch {
             gameSaved = null;
         }
@@ -244,5 +243,5 @@ export function createFlowChartDecoder(shortName: string, errorCollector: ErrorC
 }
 
 export function getGameSavedFromCurrentUrl() {
-    return new URLSearchParams(window.location?.search ?? '').get(GAME_SAVED_PARAM) ?? undefined;
+    return new URLSearchParams(window.location?.search ?? '').get(GameSavedParam) ?? undefined;
 }

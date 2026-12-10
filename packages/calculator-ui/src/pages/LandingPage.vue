@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { GameIdParam, GameIds, setCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import { vstack } from '@daxfb/styles/patterns';
 import { prose } from '@daxfb/styles/recipes';
 import Panel from 'primevue/panel';
 
-import { GameIds } from '../GameIds.js';
+setCurrentGameId(undefined);
 </script>
 
 <template>
@@ -30,7 +31,7 @@ import { GameIds } from '../GameIds.js';
 
                 <ul>
                     <li>
-                        <a :href="`?gameId=${GameIds.COI}`">Captain of Industry</a>
+                        <a :href="`?${GameIdParam}=${GameIds.COI}`">Captain of Industry</a>
                     </li>
                 </ul>
             </div>

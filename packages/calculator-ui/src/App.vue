@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import InitApplication from '@daxfb/core/ui/InitApplication.vue';
+import { GameIdParam, GameIds } from '@daxfb/shared/common-utils/UrlParams.js';
 import { css } from '@daxfb/styles/css';
 import ProgressSpinner from 'primevue/progressspinner';
 import { computed, defineAsyncComponent, onErrorCaptured, onMounted, onUnmounted, ref } from 'vue';
-
-import { GameIds } from './GameIds.js';
 
 const hasLoaded = ref(false);
 const asyncOptions = {
@@ -21,7 +20,7 @@ const CoiGamePage = defineAsyncComponent({
 });
 
 function getGameId() {
-    return new URLSearchParams(window.location.search).get('gameId');
+    return new URLSearchParams(window.location.search).get(GameIdParam);
 }
 
 const gameId = ref<null | string>(getGameId());
