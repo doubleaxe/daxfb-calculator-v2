@@ -16,6 +16,7 @@ import {
 } from '@phosphor-icons/vue';
 import { useEventListener } from '@vueuse/core';
 import Button from 'primevue/button';
+import Divider from 'primevue/divider';
 import { ref } from 'vue';
 
 import { useDarkModeStore } from '#core/stores/DarkModeStore.js';
@@ -112,6 +113,7 @@ useEventListener(window, 'keydown', handleKeydown);
                     <PhShareFat />
                 </template>
             </Button>
+            <Divider layout="vertical" />
             <Button
                 aria-label="Undo"
                 severity="contrast"
@@ -136,6 +138,7 @@ useEventListener(window, 'keydown', handleKeydown);
                     <PhArrowUUpRight />
                 </template>
             </Button>
+            <Divider layout="vertical" />
             <Button
                 :class="css({ color: isDark ? 'yellow.300' : 'blue.600' })"
                 aria-label="Toggle color scheme"

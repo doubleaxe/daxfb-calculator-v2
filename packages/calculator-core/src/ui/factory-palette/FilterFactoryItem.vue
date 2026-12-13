@@ -13,6 +13,7 @@ import { computed, ref } from 'vue';
 
 import type { GameItemBase } from '#core/game/parser/index.js';
 import { isAbstractClassItem, useGameDataBase } from '#core/game/parser/index.js';
+import { useFactoryPaletteState } from '#core/stores/FactoryPaletteState.js';
 import { useFilterStoreBase } from '#core/stores/FilterStoreBase.js';
 
 import GameIcon from '../components/GameIcon.vue';
@@ -21,6 +22,7 @@ const ITEMS_PER_PAGE = 10;
 
 const gameData = useGameDataBase();
 const filter = useFilterStoreBase();
+const factoryPaletteState = useFactoryPaletteState();
 
 const search = ref('');
 const filteredItems = ref<GameItemBase[]>([]);
@@ -113,6 +115,8 @@ function handlePageChange(evt: PageState) {
             @clear="handleClear"
             @complete="handleComplete"
             @dropdown-click="handleDropdownClick"
+            @before-show="factoryPaletteState.setItemSearchOpened(true)"
+            @before-hide="factoryPaletteState.setItemSearchOpened(false)"
         >
             <template #header>
                 <div :class="hstack({ justifyContent: 'center', gap: '1' })">
