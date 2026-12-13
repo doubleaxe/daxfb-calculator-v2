@@ -44,11 +44,9 @@ const buildTime =
         <div :class="vstack({ gap: '4', width: 'full' })">
             <div :class="hstack({ gap: '3', alignItems: 'center' })">
                 <img
-                    src="/apple-touch-icon.png"
-                    width="56"
-                    height="56"
+                    src="/appicon.svg"
                     alt="daxfb-calculator logo"
-                    :class="css({ flexShrink: '0', borderRadius: 'md' })"
+                    :class="css({ flexShrink: '0', borderRadius: 'md', width: '32', height: '32' })"
                 />
                 <div :class="vstack({ gap: '1', minWidth: '0' })">
                     <div :class="css({ fontSize: 'lg', fontWeight: 'semibold' })">daxfb-calculator</div>
