@@ -10,6 +10,7 @@ import type { FilterStoreBase } from '#core/stores/FilterStoreBase.js';
 import { FilterStoreBaseImpl, useProvideFilterStoreBase } from '#core/stores/FilterStoreBase.js';
 import { FlowConnectionStateImpl, useProvideFlowConnectionState } from '#core/stores/FlowConnectionState.js';
 import { StatusBarStoreImpl, useProvideStatusBarStore } from '#core/stores/StatusBarStore.js';
+import { SummaryPanelStateImpl, useProvideSummaryPanelState } from '#core/stores/SummaryPanelState.js';
 import { ToolbarBarStoreImpl, useProvideToolbarBarStore } from '#core/stores/ToolbarBarStore.js';
 
 export type InternalStoresInitializerOptions = {
@@ -24,6 +25,8 @@ export default function useInternalStoresInitializer(options: InternalStoresInit
     const filterStore = useProvideFilterStoreBase(options.store ?? new FilterStoreBaseImpl(gameData));
 
     const factoryPaletteState = useProvideFactoryPaletteState(new FactoryPaletteStateImpl());
+
+    const summaryPanelState = useProvideSummaryPanelState(new SummaryPanelStateImpl());
 
     const statusBarStore = useProvideStatusBarStore(new StatusBarStoreImpl());
 
@@ -43,6 +46,7 @@ export default function useInternalStoresInitializer(options: InternalStoresInit
         gameData,
         filterStore,
         factoryPaletteState,
+        summaryPanelState,
         flowChartModel,
         flowConnectionState,
         statusBarStore,

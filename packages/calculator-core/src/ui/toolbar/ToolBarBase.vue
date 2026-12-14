@@ -9,6 +9,7 @@ import {
     PhArrowUUpRight,
     PhHouse,
     PhList,
+    PhListBullets,
     PhMoon,
     PhShareFat,
     PhSun,
@@ -21,6 +22,7 @@ import { ref } from 'vue';
 
 import { useDarkModeStore } from '#core/stores/DarkModeStore.js';
 import { useFactoryPaletteState } from '#core/stores/FactoryPaletteState.js';
+import { type SummaryPanelWidthType, useSummaryPanelState } from '#core/stores/SummaryPanelState.js';
 
 import AboutDialogBase from './dialog/AboutDialogBase.vue';
 import ExportFlowChartDialog from './dialog/ExportFlowChartDialog.vue';
@@ -28,6 +30,7 @@ import ImportFlowChartDialog from './dialog/ImportFlowChartDialog.vue';
 import ToolBarMenuBase from './ToolBarMenuBase.vue';
 
 const factoryPaletteState = useFactoryPaletteState();
+const summaryPanelState = useSummaryPanelState();
 const isDark = useDarkModeStore();
 const historyManager = useHistoryManager();
 
@@ -58,6 +61,10 @@ function handleKeydown(evt: KeyboardEvent) {
 }
 
 useEventListener(window, 'keydown', handleKeydown);
+
+function toggleSummary() {
+    summaryPanelState.setWidth(((summaryPanelState.width + 1) % 3) as SummaryPanelWidthType);
+}
 </script>
 
 <template>
@@ -150,6 +157,11 @@ useEventListener(window, 'keydown', handleKeydown);
                 <template #icon>
                     <PhSun v-if="isDark" />
                     <PhMoon v-else />
+                </template>
+            </Button>
+            <Button aria-label="Toggle summary" severity="contrast" variant="text" rounded @click="toggleSummary()">
+                <template #icon>
+                    <PhListBullets />
                 </template>
             </Button>
             <slot name="menu">
