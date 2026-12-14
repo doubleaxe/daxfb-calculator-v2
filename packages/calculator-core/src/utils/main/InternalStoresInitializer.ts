@@ -13,6 +13,8 @@ import { StatusBarStoreImpl, useProvideStatusBarStore } from '#core/stores/Statu
 import { SummaryPanelStateImpl, useProvideSummaryPanelState } from '#core/stores/SummaryPanelState.js';
 import { ToolbarBarStoreImpl, useProvideToolbarBarStore } from '#core/stores/ToolbarBarStore.js';
 
+import { useUiStateStorage } from '../composables/UiStateStorage.js';
+
 export type InternalStoresInitializerOptions = {
     flowChartModel: FlowChartModelBase;
     gameData?: GameDataBase;
@@ -41,6 +43,8 @@ export default function useInternalStoresInitializer(options: InternalStoresInit
     );
 
     const historyManager = useProvideHistoryManager(new HistoryManagerImpl(flowChartModel));
+
+    useUiStateStorage(factoryPaletteState, summaryPanelState);
 
     return {
         gameData,
