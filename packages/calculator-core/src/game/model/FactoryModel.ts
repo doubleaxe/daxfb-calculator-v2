@@ -107,6 +107,9 @@ export abstract class FactoryModelBaseImpl extends ItemModelBaseImpl {
     get locked() {
         return this.__locked;
     }
+    get cost() {
+        return this.__item?.cost ?? [];
+    }
 
     setCount(count: number) {
         this.__count = count;

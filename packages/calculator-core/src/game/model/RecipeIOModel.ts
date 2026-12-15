@@ -72,10 +72,10 @@ export abstract class RecipeIOModelBaseImpl extends ItemModelBaseImpl {
         if (!time) return this.__ioPort.count;
         return (this.__ioPort.count * 60) / time;
     }
-    get __combinedFlowMax() {
+    get combinedFlowMax() {
         return this.flowMax * this.__factory.count;
     }
-    get __combinedFlowTotal() {
+    get combinedFlowTotal() {
         return this.flowMax * (this.__factory.solvedCount ?? 0);
     }
     get __flowLinks() {
@@ -86,10 +86,10 @@ export abstract class RecipeIOModelBaseImpl extends ItemModelBaseImpl {
         return flow;
     }
     formatCombinedFlowMax() {
-        return formatNumber(this.__combinedFlowMax);
+        return formatNumber(this.combinedFlowMax);
     }
     formatCombinedFlowTotal() {
-        return formatNumber(this.__combinedFlowTotal);
+        return formatNumber(this.combinedFlowTotal);
     }
 
     setCausesSolvingError(causesSolvingError: boolean) {

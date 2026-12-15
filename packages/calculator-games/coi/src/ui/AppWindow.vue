@@ -5,6 +5,7 @@ import FilterFactoryItem from '@daxfb/core/ui/factory-palette/FilterFactoryItem.
 import FlowChartFrame from '@daxfb/core/ui/flowchart/FlowChartFrame.vue';
 import FlowChartStatusBar from '@daxfb/core/ui/flowchart/FlowChartStatusBar.vue';
 import AppWindowBase from '@daxfb/core/ui/main/AppWindowBase.vue';
+import SummaryPanel from '@daxfb/core/ui/summary/SummaryPanel.vue';
 import ToolBarBase from '@daxfb/core/ui/toolbar/ToolBarBase.vue';
 </script>
 
@@ -25,6 +26,9 @@ import ToolBarBase from '@daxfb/core/ui/toolbar/ToolBarBase.vue';
         </template>
         <template #flowChart>
             <FlowChartFrame />
+        </template>
+        <template #summaryPanel>
+            <SummaryPanel />
         </template>
         <template #statusBar>
             <FlowChartStatusBar />
