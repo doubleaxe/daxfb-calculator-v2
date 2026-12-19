@@ -93,15 +93,23 @@ const buildTime =
 
                 <dt :class="labelClass">Change log</dt>
                 <dd :class="valueClass">
-                    <a :class="linkClass" href="https://github.com/doubleaxe/daxfb-calculator/releases" target="_blank">
-                        https://github.com/doubleaxe/daxfb-calculator/releases
+                    <a
+                        :class="linkClass"
+                        href="https://github.com/doubleaxe/daxfb-calculator-v2/releases"
+                        target="_blank"
+                    >
+                        https://github.com/doubleaxe/daxfb-calculator-v2/releases
                     </a>
                 </dd>
 
                 <dt :class="labelClass">Bug reports</dt>
                 <dd :class="valueClass">
-                    <a :class="linkClass" href="https://github.com/doubleaxe/daxfb-calculator/issues" target="_blank">
-                        https://github.com/doubleaxe/daxfb-calculator/issues
+                    <a
+                        :class="linkClass"
+                        href="https://github.com/doubleaxe/daxfb-calculator-v2/issues"
+                        target="_blank"
+                    >
+                        https://github.com/doubleaxe/daxfb-calculator-v2/issues
                     </a>
                 </dd>
             </dl>

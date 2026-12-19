@@ -1,7 +1,3 @@
-/*
-Author: Alexey Usov (dax@xdax.ru, https://github.com/doubleaxe)
-Clean Separation: WCC (Island Partitioning) + Standard Tarjan (Cycle Detection)
-*/
 import type { FactoryModelBase, IOLinkModelBase } from '../model/index.js';
 
 /**

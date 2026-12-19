@@ -1,0 +1,3 @@
+[submodule "packages/gamedata-generated/src/gamedata"]
+	path = packages/gamedata-generated/src/gamedata
+	url = https://github.com/doubleaxe/daxfb-calculator-game-data.git

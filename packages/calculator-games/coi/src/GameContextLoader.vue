@@ -5,7 +5,7 @@ import { GameDataCoiImpl } from '#game-ui-coi/game/parser/ParsedGameData.js';
 import PageInitializer from '#game-ui-coi/ui/PageInitializer.vue';
 
 const [{ gameDataJson }, { localeJson }] = await Promise.all([
-    import('@daxfb/gamedata-generated/coi.js'),
+    import('@daxfb/gamedata-generated/coi/index.js'),
     import('@daxfb/gamedata-generated/coi/locales/en.js'),
 ]);
 

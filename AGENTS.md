@@ -64,3 +64,7 @@ Prefer to lint/check only touched packages or even files.
 ## Development workflow
 
 Development is performed in pair programmer mode, human + AI. Do not do anything automatically, only after explicit request, even if change leads to not compiling code somewhere else. Files can be modified between requests - if file was changed - human did this, do not overwrite changes or restore previous version. Do not cross project boundary.
+
+## Game data
+
+Raw game data is located in `../daxfb-calculator-game-data-export`. If requested to extract, convert - look there. It is not required for regular development.

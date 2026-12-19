@@ -9,7 +9,7 @@
     "factory planner"
   ],
   "author": "Alexey Usov (dax@xdax.ru)",
-  "homepage": "https://github.com/doubleaxe/daxfb-calculator",
+  "homepage": "https://github.com/doubleaxe/daxfb-calculator-v2",
   "license": "MIT",
   "packageManager": "pnpm@11.3.0",
   "engines": {

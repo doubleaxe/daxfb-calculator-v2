@@ -14,10 +14,7 @@
     "check": "tsc --noEmit"
   },
   "exports": {
-    "./coi.js": "./src/coi.ts",
-    "./coi/images.png": "./src/coi/images.png",
-    "./coi/keys.json": "./src/coi/keys.json",
-    "./coi/locales/*.js": "./src/coi/locales/*.ts",
+    "./coi/*": "./src/gamedata/coi/*",
     "./package.json": "./package.json"
   },
   "dependencies": {
