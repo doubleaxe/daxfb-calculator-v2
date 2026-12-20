@@ -6,4 +6,4 @@ pnpm-lock.yaml
 **/submodules/
 **/generated/
 .nx
-**/gamedata-generated/src/*/
+**/gamedata-generated/src/gamedata/**

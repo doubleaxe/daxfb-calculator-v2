@@ -9,7 +9,7 @@ const nodeFiles = [...patterns.toolsEs, ...patterns.toolsTs, '**/panda.config.ts
 
 export default defineConfig([
     {
-        ignores: ['**/gamedata-generated/src/*/', '**/generated'],
+        ignores: ['packages/gamedata-generated/src/gamedata/**', '**/generated/'],
     },
     {
         name: 'es',
@@ -51,7 +51,8 @@ export default defineConfig([
     },
     {
         name: 'node',
-        files: ['packages/gamedata/**', 'packages/calculator-styles/**', ...nodeFiles],
+        files: ['packages/gamedata-tools/**', 'packages/calculator-styles/**', ...nodeFiles],
+        ignores: ['packages/calculator-styles/src'],
         extends: [configs.node],
     },
 ]);
