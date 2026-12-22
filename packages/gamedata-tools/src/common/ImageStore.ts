@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { BlendMode, Jimp, type JimpInstance, JimpMime, loadFont, measureText, ResizeStrategy } from 'jimp';
+import { BlendMode, intToRGBA, Jimp, type JimpInstance, JimpMime, loadFont, measureText, ResizeStrategy } from 'jimp';
 import {
     SANS_8_BLACK,
     SANS_10_BLACK,
@@ -12,6 +12,7 @@ import {
     SANS_64_BLACK,
     SANS_128_BLACK,
 } from 'jimp/fonts';
+import tinycolor from 'tinycolor2';
 
 type ImageReader = () => Promise<JimpInstance>;
 type SignleImage = { name: string; reader: ImageReader };
@@ -164,11 +165,17 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
     const caseSensitiveNames = new Set<string>();
     const { buildPlaceholder } = createPlaceholderBuilder({ RESOLUTION, LETTERS });
 
-    const imageCache = new Map<string, JimpInstance>();
-    type ActiveImage = {
+    type CachedImage = {
+        dominantColor: string;
         image: JimpInstance;
+    };
+    const imageCache = new Map<string, CachedImage>();
+
+    type ActiveImageProps = {
+        dominantColor: string;
         offset: ImageOffset;
     };
+    type ActiveImage = ActiveImageProps & CachedImage;
     const activeImages = new Map<string, ActiveImage>();
 
     async function addImageSource(source: ImageSource, mapper?: NameMapper) {
@@ -188,15 +195,16 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
         }
     }
 
-    async function readImage(name: string, text?: string): Promise<JimpInstance> {
-        const cachedImage = imageCache.get(name);
-        if (cachedImage) return cachedImage;
+    async function _readImage(name: string, text?: string) {
+        const cachedImageData = imageCache.get(name);
+        if (cachedImageData) return cachedImageData;
 
         const imageReader = images.get(name) ?? caseInsensitiveNames.get(name.toLowerCase());
 
         let image: JimpInstance;
         if (imageReader) {
             image = await imageReader.reader();
+            image.toColorSpace('srgb');
         } else {
             if (!text) throw new Error(`Image not found ${name}`);
             image = await buildPlaceholder(text);
@@ -207,21 +215,42 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
             image.resize({ w: RESOLUTION, h: RESOLUTION, mode: ResizeStrategy.BEZIER });
         }
 
-        imageCache.set(name, image);
-        return image;
+        const dominantColor = intToRGBA(image.dominantColor() ?? 0);
+        const dominantColorCss = tinycolor(dominantColor).toHex8String();
+
+        const imageData = { image, dominantColor: dominantColorCss };
+        imageCache.set(name, imageData);
+        return imageData;
     }
 
-    async function getImageOffset(name: string, text?: string): Promise<ImageOffset> {
-        const activeImage = activeImages.get(name);
-        if (activeImage) return activeImage.offset;
+    async function readImage(name: string, text?: string): Promise<JimpInstance> {
+        return (await _readImage(name, text)).image;
+    }
 
-        const image = await readImage(name, text);
+    async function getImageProps(name: string, text?: string): Promise<ActiveImageProps> {
+        let activeImage = activeImages.get(name);
+        if (activeImage) {
+            return {
+                offset: activeImage.offset,
+                dominantColor: activeImage.dominantColor,
+            };
+        }
+
+        const imageData = await _readImage(name, text);
 
         const offsetx = activeImages.size % COLUMNS;
         const offsety = Math.floor(activeImages.size / COLUMNS);
         const offset: ImageOffset = [offsetx, offsety];
-        activeImages.set(name, { image, offset });
-        return offset;
+
+        activeImage = {
+            ...imageData,
+            offset,
+        };
+        activeImages.set(name, activeImage);
+        return {
+            offset: activeImage.offset,
+            dominantColor: activeImage.dominantColor,
+        };
     }
 
     async function composeImageAtlas(): Promise<Buffer> {
@@ -247,7 +276,7 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
     return {
         addImageSource,
         readImage,
-        getImageOffset,
+        getImageProps,
         composeImageAtlas,
     };
 }
