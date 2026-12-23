@@ -6,6 +6,12 @@ export type KeysJson = {
     lastKey?: number;
 };
 
+export const CommonKeyType = {
+    factory: 'factory',
+    item: 'item',
+    recipe: 'recipe',
+} as const;
+
 // eslint-disable-next-line @typescript-eslint/no-misused-spread
 const CHARS = [...'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const CHARS_LENGTH = CHARS.length;
@@ -25,7 +31,9 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
 
     const keysJson: KeysJson = loadKeyFile();
     keysJson.keys ??= {};
-    const usedNames = new Map<string, string>();
+    const uniqueNames = new Set<string>();
+    const usedNamesByType = new Map<string, Map<string, string>>();
+    const emptyMap = new Map<string, string>();
 
     function encodeKey(key: number) {
         let ret = '';
@@ -36,44 +44,54 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
         return ret;
     }
 
-    function getNewKey(name: string, unique?: boolean): string {
-        if (unique && usedNames.has(name)) {
+    function checkUniqueName(name: string) {
+        if (uniqueNames.has(name)) {
             throw new Error(`Duplicate name ${name}`);
         }
-
-        const existingKey = keysJson.keys![name];
-        if (existingKey) {
-            usedNames.set(name, existingKey);
-            return existingKey;
-        }
-
-        keysJson.lastKey ??= -1;
-        const newKey = encodeKey(++keysJson.lastKey);
-        keysJson.keys![name] = newKey;
-        usedNames.set(name, newKey);
-        return newKey;
+        uniqueNames.add(name);
     }
 
-    function getExistingKey(name: string) {
-        const key = usedNames.get(name);
+    function getKey(name: string, type?: string): string {
+        let key = keysJson.keys![name];
         if (!key) {
-            throw new Error(`Key not found for name ${name}`);
+            keysJson.lastKey ??= -1;
+            const newKey = encodeKey(++keysJson.lastKey);
+            keysJson.keys![name] = newKey;
+            key = newKey;
         }
+
+        if (type) {
+            let usedNames = usedNamesByType.get(type);
+            if (!usedNames) {
+                usedNames = new Map<string, string>();
+                usedNamesByType.set(type, usedNames);
+            }
+            usedNames.set(name, key);
+        }
+
         return key;
     }
 
-    function gelAllKeyMapping() {
-        return usedNames;
+    function getUniqueKey(name: string, type?: string): string {
+        checkUniqueName(name);
+        return getKey(name, type);
     }
 
     function saveKeyFile() {
         fs.writeFileSync(keyStorePath, JSON.stringify(keysJson, null, '  '));
     }
 
+    function getUsedNamesByType(type: string) {
+        return usedNamesByType.get(type) ?? emptyMap;
+    }
+
     return {
-        getNewKey,
-        getExistingKey,
+        checkUniqueName,
+        getKey,
+        getUniqueKey,
         saveKeyFile,
-        gelAllKeyMapping,
+        getUsedNamesByType,
     };
 }
+
+export type KeyGen = ReturnType<typeof createKeyGen>;

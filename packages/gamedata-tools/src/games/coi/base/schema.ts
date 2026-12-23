@@ -15,8 +15,12 @@ export const recipeSchema = z.object({
     Name: localizedStringSchema,
     DurationTicks: z.number(),
     Duration: z.number(),
+    PowerMultiplier: z.number(),
     Inputs: z.array(quantitySchema),
     Outputs: z.array(quantitySchema),
+    InvisibleInputs: z.array(quantitySchema).nullable(),
+    InvisibleOutputs: z.array(quantitySchema).nullable(),
+    RecyclablesOutput: quantitySchema.nullable(),
 });
 
 export const categorySchema = z.object({
@@ -421,32 +425,32 @@ export const wagonSchema = z.object({
     IsRadiationShielded: z.boolean().optional(),
 });
 
-export type LocalizedString = z.infer<typeof localizedStringSchema>;
-export type Quantity = z.infer<typeof quantitySchema>;
-export type Recipe = z.infer<typeof recipeSchema>;
-export type Category = z.infer<typeof categorySchema>;
-export type Contract = z.infer<typeof contractSchema>;
-export type Product = z.infer<typeof productSchema>;
-export type FactoryBasic = z.infer<typeof factoryBasicSchema>;
-export type Farm = z.infer<typeof farmSchema>;
-export type AnimalFarm = z.infer<typeof animalFarmSchema>;
-export type Reactor = z.infer<typeof reactorSchema>;
-export type ResearchLab = z.infer<typeof researchLabSchema>;
-export type WasteSortingPlant = z.infer<typeof wasteSortingPlantSchema>;
-export type RainwaterHarvester = z.infer<typeof rainwaterHarvesterSchema>;
-export type DataCenter = z.infer<typeof dataCenterSchema>;
-export type VehicleDepot = z.infer<typeof vehicleDepotSchema>;
-export type TrainDepot = z.infer<typeof trainDepotSchema>;
-export type Office = z.infer<typeof officeSchema>;
-export type Crop = z.infer<typeof cropSchema>;
-export type Fertilizer = z.infer<typeof fertilizerSchema>;
-export type ServerRack = z.infer<typeof serverRackSchema>;
-export type SettlementModule = z.infer<typeof settlementModuleSchema>;
-export type SettlementClinic = z.infer<typeof settlementClinicSchema>;
-export type Edict = z.infer<typeof edictSchema>;
-export type Housing = z.infer<typeof housingSchema>;
-export type Transport = z.infer<typeof transportSchema>;
-export type FuelTank = z.infer<typeof fuelTankSchema>;
-export type Vehicle = z.infer<typeof vehicleSchema>;
-export type Train = z.infer<typeof trainSchema>;
-export type Wagon = z.infer<typeof wagonSchema>;
+export type LocalizedStringExport = z.infer<typeof localizedStringSchema>;
+export type QuantityExport = z.infer<typeof quantitySchema>;
+export type RecipeExport = z.infer<typeof recipeSchema>;
+export type CategoryExport = z.infer<typeof categorySchema>;
+export type ContractExport = z.infer<typeof contractSchema>;
+export type ProductExport = z.infer<typeof productSchema>;
+export type FactoryBasicExport = z.infer<typeof factoryBasicSchema>;
+export type FarmExport = z.infer<typeof farmSchema>;
+export type AnimalFarmExport = z.infer<typeof animalFarmSchema>;
+export type ReactorExport = z.infer<typeof reactorSchema>;
+export type ResearchLabExport = z.infer<typeof researchLabSchema>;
+export type WasteSortingPlantExport = z.infer<typeof wasteSortingPlantSchema>;
+export type RainwaterHarvesterExport = z.infer<typeof rainwaterHarvesterSchema>;
+export type DataCenterExport = z.infer<typeof dataCenterSchema>;
+export type VehicleDepotExport = z.infer<typeof vehicleDepotSchema>;
+export type TrainDepotExport = z.infer<typeof trainDepotSchema>;
+export type OfficeExport = z.infer<typeof officeSchema>;
+export type CropExport = z.infer<typeof cropSchema>;
+export type FertilizerExport = z.infer<typeof fertilizerSchema>;
+export type ServerRackExport = z.infer<typeof serverRackSchema>;
+export type SettlementModuleExport = z.infer<typeof settlementModuleSchema>;
+export type SettlementClinicExport = z.infer<typeof settlementClinicSchema>;
+export type EdictExport = z.infer<typeof edictSchema>;
+export type HousingExport = z.infer<typeof housingSchema>;
+export type TransportExport = z.infer<typeof transportSchema>;
+export type FuelTankExport = z.infer<typeof fuelTankSchema>;
+export type VehicleExport = z.infer<typeof vehicleSchema>;
+export type TrainExport = z.infer<typeof trainSchema>;
+export type WagonExport = z.infer<typeof wagonSchema>;
