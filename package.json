@@ -26,6 +26,7 @@
     "build-codegen": "pnpm --filter @daxfb/styles build",
     "build-ui": "pnpm --filter @daxfb/calculator build",
     "build": "run-s build-codegen build-ui",
+    "generate": "pnpm --filter @daxfb/gamedata-tools generate",
     "changeset-add": "@changesets/cli add",
     "changeset-release": "@changesets/cli version",
     "changeset-snapshot": "@changesets/cli version --snapshot"

@@ -11,7 +11,8 @@
   "scripts": {
     "lint": "eslint --fix .",
     "format": "prettier --write .",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "generate": "tsx src/main"
   },
   "imports": {
     "#gamedata-tools/*": "./src/*",

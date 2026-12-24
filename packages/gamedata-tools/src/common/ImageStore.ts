@@ -278,6 +278,7 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
         readImage,
         getImageProps,
         composeImageAtlas,
+        resolution: RESOLUTION,
     };
 }
 
