@@ -21,5 +21,8 @@ export async function generateGameData() {
 
     keyGen.saveKeyFile();
     await tagretDir.writeJson('game.json', gameData);
-    await tagretDir.writeFile('images.png', await imageStore.composeImageAtlas());
+
+    const { imageLight, imageDark } = await imageStore.composeImageAtlas();
+    await tagretDir.writeFile('image-light.png', imageLight);
+    await tagretDir.writeFile('image-dark.png', imageDark);
 }

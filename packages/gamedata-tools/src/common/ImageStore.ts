@@ -1,17 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import {
-    BlendMode,
-    ColorActionName,
-    intToRGBA,
-    Jimp,
-    type JimpInstance,
-    JimpMime,
-    loadFont,
-    measureText,
-    ResizeStrategy,
-} from 'jimp';
+import { BlendMode, intToRGBA, Jimp, type JimpInstance, JimpMime, loadFont, measureText, ResizeStrategy } from 'jimp';
 import {
     SANS_8_BLACK,
     SANS_10_BLACK,
@@ -118,6 +108,29 @@ const FONT_RESOLUTION: [number, string][] = [
     [8, SANS_8_BLACK],
 ];
 
+function transformPixels(
+    image: JimpInstance,
+    transform: (color: tinycolor.Instance) => tinycolor.Instance | undefined
+) {
+    const { data } = image.bitmap;
+    image.scan((x, y, idx) => {
+        const r = data[idx]!;
+        const g = data[idx + 1]!;
+        const b = data[idx + 2]!;
+        const a = data[idx + 3]!;
+        if (a === 0) return;
+        const color = tinycolor({ r, g, b, a });
+        const color2 = transform(color);
+        if (color2) {
+            const rgba = color2.toRgb();
+            data[idx] = rgba.r;
+            data[idx + 1] = rgba.g;
+            data[idx + 2] = rgba.b;
+            // data[idx + 3] = rgba.a;
+        }
+    });
+}
+
 export function createPlaceholderBuilder({ RESOLUTION = 32, LETTERS = 1 } = {}) {
     const fonts = new Map<number, Awaited<ReturnType<typeof loadFont>>>();
 
@@ -163,7 +176,14 @@ export function createPlaceholderBuilder({ RESOLUTION = 32, LETTERS = 1 } = {}) 
         const offsetx = (RESOLUTION - width) >> 1;
 
         const placeholderImage = new Jimp({ width: RESOLUTION, height: RESOLUTION, color: 0xffffff00 });
-        placeholderImage.print({ font, x: offsetx, y: offsety, text: letters });
+        const textColor = tinycolor('#757575');
+        placeholderImage.print({
+            font,
+            x: offsetx,
+            y: offsety,
+            text: letters,
+        });
+        transformPixels(placeholderImage, () => textColor);
         return placeholderImage;
     }
 
@@ -172,21 +192,25 @@ export function createPlaceholderBuilder({ RESOLUTION = 32, LETTERS = 1 } = {}) 
     };
 }
 
-export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, FIX_COLORS = true } = {}) {
+export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } = {}) {
     const images = new Map<string, SignleImage>();
     const caseInsensitiveNames = new Map<string, SignleImage>();
     const caseSensitiveNames = new Set<string>();
     const { buildPlaceholder } = createPlaceholderBuilder({ RESOLUTION, LETTERS });
 
     type CachedImage = {
-        dominantColor: string;
+        colorData: {
+            amountDarken?: number;
+            amountLighten?: number;
+            dominantColor?: string[];
+            luminance?: number;
+        };
         image: JimpInstance;
-        luminance: number;
     };
     const imageCache = new Map<string, CachedImage>();
 
     type ActiveImageProps = {
-        dominantColor: string;
+        dominantColor?: string[];
         offset: ImageOffset;
     };
     type ActiveImage = ActiveImageProps & CachedImage;
@@ -209,6 +233,16 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, F
         }
     }
 
+    type WeightedColor = {
+        color: tinycolor.Instance;
+        weight: number;
+    };
+    function getWeightedLuminance(palette: WeightedColor[]): number | undefined {
+        const totalWeight = palette.reduce((sum, color) => sum + color.weight, 0);
+        if (totalWeight === 0) return undefined;
+        return palette.reduce((sum, color) => sum + color.color.getLuminance() * color.weight, 0) / totalWeight;
+    }
+
     async function _readImage(name: string, text?: string) {
         const cachedImageData = imageCache.get(name);
         if (cachedImageData) return cachedImageData;
@@ -216,12 +250,14 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, F
         const imageReader = images.get(name) ?? caseInsensitiveNames.get(name.toLowerCase());
 
         let image: JimpInstance;
+        let isPlaceholder = false;
         if (imageReader) {
             image = await imageReader.reader();
             image.toColorSpace('srgb');
         } else {
             if (!text) throw new Error(`Image not found ${name}`);
             image = await buildPlaceholder(text);
+            isPlaceholder = true;
         }
 
         if (image.bitmap.height !== RESOLUTION || image.bitmap.width !== RESOLUTION) {
@@ -229,31 +265,43 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, F
             image.resize({ w: RESOLUTION, h: RESOLUTION, mode: ResizeStrategy.BEZIER });
         }
 
-        let dominantColor = tinycolor(intToRGBA(image.dominantColor() ?? 0));
-        let dominantColorCss = dominantColor.toHex8String();
-        const luminance = dominantColor.getLuminance();
-
-        let changed = false;
-        if (FIX_COLORS) {
-            if (luminance > TOO_WHITE) {
-                console.warn(`Image is too white: ${luminance} => ${name}`);
-                const amount = Math.round(((luminance - TOO_WHITE) / (1 - TOO_WHITE)) * 30) + 10;
-                image.color([{ apply: ColorActionName.DARKEN, params: [amount] }]);
-                changed = true;
-            } else if (luminance < TOO_BLACK) {
-                console.warn(`Image is too black: ${luminance} => ${name}`);
-                const amount = Math.round(((TOO_BLACK - luminance) / TOO_BLACK) * 30) + 10;
-                image.color([{ apply: ColorActionName.LIGHTEN, params: [amount] }]);
-                changed = true;
+        let imageData: CachedImage = { image, colorData: {} };
+        if (!isPlaceholder) {
+            const palette: WeightedColor[] = image
+                .palette(5)
+                .map((color) => ({ color: tinycolor(intToRGBA(color.color)), weight: color.weight }));
+            const luminance = getWeightedLuminance(palette);
+            const dominantColor = palette[0]?.color;
+            if (luminance && dominantColor) {
+                let dominantColors = [dominantColor.toHexString()];
+                let amountDarken: number | undefined;
+                let amountLighten: number | undefined;
+                if (luminance > TOO_WHITE) {
+                    amountDarken = Math.round(((luminance - TOO_WHITE) / (1 - TOO_WHITE)) * 20) + 10;
+                    dominantColors = [
+                        dominantColor.clone().darken(amountLighten).toHexString(),
+                        dominantColor.toHexString(),
+                    ];
+                }
+                if (luminance < TOO_BLACK) {
+                    amountLighten = Math.round(((TOO_BLACK - luminance) / TOO_BLACK) * 20) + 10;
+                    dominantColors = [
+                        dominantColor.toHexString(),
+                        dominantColor.clone().lighten(amountLighten).toHexString(),
+                    ];
+                }
+                imageData = {
+                    image,
+                    colorData: {
+                        dominantColor: dominantColors,
+                        luminance,
+                        amountDarken,
+                        amountLighten,
+                    },
+                };
             }
         }
 
-        if (changed) {
-            dominantColor = tinycolor(intToRGBA(image.dominantColor() ?? 0));
-            dominantColorCss = dominantColor.toHex8String();
-        }
-
-        const imageData = { image, dominantColor: dominantColorCss, luminance };
         imageCache.set(name, imageData);
         return imageData;
     }
@@ -280,6 +328,7 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, F
         activeImage = {
             ...imageData,
             offset,
+            dominantColor: imageData.colorData.dominantColor,
         };
         activeImages.set(name, activeImage);
         return {
@@ -288,24 +337,60 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, F
         };
     }
 
-    async function composeImageAtlas(): Promise<Buffer> {
+    async function composeImageAtlas() {
         const width = RESOLUTION * COLUMNS;
         const rows = Math.ceil(activeImages.size / COLUMNS);
         const height = rows * RESOLUTION;
-        const resultImage = new Jimp({ width, height, color: 0xffffff00 });
+        const atlas = new Jimp({ width, height, color: 0xffffff00 });
+        const atlasLight = new Jimp({ width, height, color: 0xffffff00 });
+        const atlasDark = new Jimp({ width, height, color: 0xffffff00 });
 
-        for (const imageObject of activeImages.values()) {
+        for (const [name, imageObject] of activeImages.entries()) {
             const imgx = imageObject.offset[0] * RESOLUTION;
             const imgy = imageObject.offset[1] * RESOLUTION;
-            resultImage.composite(imageObject.image, imgx, imgy, {
-                mode: BlendMode.SRC_OVER,
-                opacitySource: 1,
-                opacityDest: 1,
-            });
+            const {
+                colorData: { luminance, amountDarken, amountLighten },
+                image,
+            } = imageObject;
+
+            const applyImage = (source: JimpInstance, target: JimpInstance) => {
+                target.composite(source, imgx, imgy, {
+                    mode: BlendMode.SRC_OVER,
+                    opacitySource: 1,
+                    opacityDest: 1,
+                });
+            };
+
+            if (amountDarken !== undefined) {
+                console.warn(`Image is too white: ${luminance} => ${name} => ${amountDarken}`);
+                const clone = image.clone();
+                transformPixels(clone, (color) => color.darken(amountDarken));
+                applyImage(clone, atlasLight);
+            } else {
+                applyImage(image, atlasLight);
+            }
+            if (amountLighten !== undefined) {
+                console.warn(`Image is too black: ${luminance} => ${name} => ${amountLighten}`);
+                const clone = image.clone();
+                // just adds more shades
+                // clone.color([{ apply: ColorActionName.LIGHTEN, params: [amount] }]);
+                transformPixels(clone, (color) => color.lighten(amountLighten));
+                applyImage(clone, atlasDark);
+            } else {
+                applyImage(image, atlasDark);
+            }
+
+            applyImage(image, atlas);
         }
 
-        const image: Buffer = await resultImage.getBuffer(JimpMime.png);
-        return image;
+        const image: Buffer = await atlas.getBuffer(JimpMime.png);
+        const imageLight: Buffer = await atlasLight.getBuffer(JimpMime.png);
+        const imageDark: Buffer = await atlasDark.getBuffer(JimpMime.png);
+        return {
+            image,
+            imageLight,
+            imageDark,
+        };
     }
 
     return {

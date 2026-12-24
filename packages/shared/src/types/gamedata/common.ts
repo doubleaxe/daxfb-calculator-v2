@@ -51,7 +51,7 @@ export type GameItemBaseJson<
     ITM extends GameItemRefBaseJson = GameItemRefBaseJson,
     DIC extends GameRecipeDictionaryReferenceBaseJson = GameRecipeDictionaryReferenceBaseJson,
 > = {
-    color?: string;
+    color?: string[];
     cost?: ITM[];
     flags?: number;
     image?: GameItemImageJson;
