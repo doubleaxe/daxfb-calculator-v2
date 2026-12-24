@@ -8,7 +8,7 @@ export type KeysJson = {
 
 export const CommonKeyType = {
     factory: 'factory',
-    item: 'item',
+    product: 'product',
     recipe: 'recipe',
 } as const;
 
@@ -77,6 +77,19 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
         return getKey(name, type);
     }
 
+    function getExistingKey(name: string, type?: string): string {
+        let exists = false;
+        if (type) {
+            exists = !!usedNamesByType.get(type)?.has(name);
+        } else {
+            exists = !!keysJson.keys?.[name];
+        }
+        if (!exists) {
+            throw new Error(`Key doesn't exists for name ${name}`);
+        }
+        return getKey(name, type);
+    }
+
     function saveKeyFile() {
         fs.writeFileSync(keyStorePath, JSON.stringify(keysJson, null, '  '));
     }
@@ -89,6 +102,7 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
         checkUniqueName,
         getKey,
         getUniqueKey,
+        getExistingKey,
         saveKeyFile,
         getUsedNamesByType,
     };

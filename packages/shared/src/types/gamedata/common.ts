@@ -4,8 +4,8 @@
 export const GameRecipeIOFlagsBase = {
     None: 0,
     HasProbability: 1,
-    Hidden: 4,
-    RoundToCeil: 8,
+    HiddenInUi: 4,
+    Integer: 8,
 } as const;
 
 export type GameItemRefBaseJson = {
@@ -51,6 +51,7 @@ export type GameItemBaseJson<
     ITM extends GameItemRefBaseJson = GameItemRefBaseJson,
     DIC extends GameRecipeDictionaryReferenceBaseJson = GameRecipeDictionaryReferenceBaseJson,
 > = {
+    color?: string;
     cost?: ITM[];
     flags?: number;
     image?: GameItemImageJson;

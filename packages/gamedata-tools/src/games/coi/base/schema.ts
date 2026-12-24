@@ -18,9 +18,9 @@ export const recipeSchema = z.object({
     PowerMultiplier: z.number(),
     Inputs: z.array(quantitySchema),
     Outputs: z.array(quantitySchema),
-    InvisibleInputs: z.array(quantitySchema).nullable(),
-    InvisibleOutputs: z.array(quantitySchema).nullable(),
-    RecyclablesOutput: quantitySchema.nullable(),
+    InvisibleInputs: z.array(quantitySchema).nullable().optional(),
+    InvisibleOutputs: z.array(quantitySchema).nullable().optional(),
+    RecyclablesOutput: quantitySchema.nullable().optional(),
 });
 
 export const categorySchema = z.object({
