@@ -20,7 +20,12 @@ export async function generateGameData() {
     const gameData = await gameDataGenerator.generate();
 
     keyGen.saveKeyFile();
+
+    // save images to separate file for better git diffs
+    const images = gameData.images;
+    gameData.images = undefined;
     await tagretDir.writeJson('game.json', gameData);
+    await tagretDir.writeJson('image.json', images);
 
     const { imageLight, imageDark } = await imageStore.composeImageAtlas();
     await tagretDir.writeFile('image-light.png', imageLight);

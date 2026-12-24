@@ -215,6 +215,7 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
     };
     type ActiveImage = ActiveImageProps & CachedImage;
     const activeImages = new Map<string, ActiveImage>();
+    const imageKeys = new Map<string, string>();
 
     async function addImageSource(source: ImageSource, mapper?: NameMapper) {
         const _images = await source.parse();
@@ -310,13 +311,17 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
         return (await _readImage(name, text)).image;
     }
 
+    function activeImageProps(activeImage: ActiveImage): ActiveImageProps {
+        return {
+            offset: activeImage.offset,
+            dominantColor: activeImage.dominantColor,
+        };
+    }
+
     async function getImageProps(name: string, text?: string): Promise<ActiveImageProps> {
         let activeImage = activeImages.get(name);
         if (activeImage) {
-            return {
-                offset: activeImage.offset,
-                dominantColor: activeImage.dominantColor,
-            };
+            return activeImageProps(activeImage);
         }
 
         const imageData = await _readImage(name, text);
@@ -331,10 +336,7 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
             dominantColor: imageData.colorData.dominantColor,
         };
         activeImages.set(name, activeImage);
-        return {
-            offset: activeImage.offset,
-            dominantColor: activeImage.dominantColor,
-        };
+        return activeImageProps(activeImage);
     }
 
     async function composeImageAtlas() {
@@ -393,12 +395,24 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
         };
     }
 
+    function setImageKey(name: string, key: string) {
+        imageKeys.set(name, key);
+    }
+
+    function getActiveImages() {
+        return [...activeImages.entries()].map(
+            ([name, image]) => [name, { ...activeImageProps(image), key: imageKeys.get(name) }] as const
+        );
+    }
+
     return {
         addImageSource,
         readImage,
         getImageProps,
         composeImageAtlas,
         resolution: RESOLUTION,
+        setImageKey,
+        getActiveImages,
     };
 }
 

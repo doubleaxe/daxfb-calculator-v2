@@ -9,11 +9,14 @@ import { InternalProducts, makeProductId } from './utils.js';
 // should be executed after building factories
 export function createProductGenerator(keyGen: KeyGen, imageStore: ImageStore, productExportArray: ProductExport[]) {
     async function generateProducts(productMap: Map<string, GameItemCoiJson>) {
-        const usedProducts = keyGen.getUsedNamesByType(CommonKeyType.product);
+        const usedProductsMap = keyGen.getUsedNamesByType(CommonKeyType.product);
         const productExportMap = new Map(productExportArray.map((p) => [makeProductId(p.Id), p]));
         const internalProducts = new Set<string>(Object.values(InternalProducts));
 
-        for (const [name, key] of usedProducts.entries()) {
+        const usedProducts = [...usedProductsMap.entries()];
+        usedProducts.sort((a, b) => a[0].localeCompare(b[0]));
+
+        for (const [name, key] of usedProducts) {
             if (internalProducts.has(name)) continue;
             const productExport = productExportMap.get(name);
             if (!productExport) {
@@ -21,12 +24,13 @@ export function createProductGenerator(keyGen: KeyGen, imageStore: ImageStore, p
             }
 
             const image = await imageStore.getImageProps(productExport.Id);
+            imageStore.setImageKey(productExport.Id, key);
+
             // check key
             keyGen.checkUniqueName(name);
             const product: GameItemCoiJson = {
                 key,
                 name,
-                image: image.offset,
                 color: image.dominantColor,
             };
             productMap.set(name, product);
@@ -36,20 +40,21 @@ export function createProductGenerator(keyGen: KeyGen, imageStore: ImageStore, p
     async function generateCustomProducts(productMap: Map<string, GameItemCoiJson>) {
         const products: Pick<GameItemCoiJson, 'name'>[] = [
             {
-                name: InternalProducts.Worker,
+                name: InternalProducts.Research,
             },
             {
-                name: InternalProducts.Research,
+                name: InternalProducts.Worker,
             },
         ];
 
         for (const p of products) {
             const name = p.name;
+            const key = keyGen.getUniqueKey(name);
             const image = await imageStore.getImageProps(name);
+            imageStore.setImageKey(name, key);
             const product: GameItemCoiJson = {
-                key: keyGen.getUniqueKey(name),
+                key,
                 name,
-                image: image.offset,
                 color: image.dominantColor,
             };
             productMap.set(name, product);

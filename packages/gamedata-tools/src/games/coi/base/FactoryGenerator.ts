@@ -137,12 +137,11 @@ export function createSimpleFactoryGenerator(
             IsInput: false,
         });
 
-        //remove insignificant factories
-        /*
+        // remove insignificant factories
+        // see Flywheel
         if (!input?.hasCustomIo && !output?.ioArray?.length) {
             return [];
         }
-        */
 
         let name = makeProductId(recipeExport.Id);
         if (!name || name === 'RecipeForUiData') {
@@ -212,12 +211,12 @@ export function createSimpleFactoryGenerator(
 
             const cost = factoryExport.ConstructionCost.map(mapCost);
             const image = await imageStore.getImageProps(factoryExport.Id);
+            imageStore.setImageKey(factoryExport.Id, key);
             const factory: GameItemCoiJson = {
                 key,
                 name,
                 cost,
                 recipe: { key },
-                image: image.offset,
                 color: image.dominantColor,
             };
             factoryMap.set(name, factory);
@@ -258,6 +257,7 @@ export function createSimpleFactoryGenerator(
     }
 
     async function generate() {
+        factoryExportArray.sort((a, b) => a.Id.localeCompare(b.Id));
         const { factoryMap, recipeDictionaryArray } = await generateFactories();
         generateTiers(factoryMap);
         return {

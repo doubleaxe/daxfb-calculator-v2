@@ -4,6 +4,7 @@ import type {
     GameItemCoiJson,
     GameRecipeDictionaryCoiJson,
 } from '@daxfb/shared/types/gamedata/coi.js';
+import type { GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
 
 import type { FileHandler } from '#tools-common/FileHandler.js';
 import type { ImageStore } from '#tools-common/ImageStore.js';
@@ -43,14 +44,24 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
         return description;
     }
 
+    function generateImages() {
+        const activeImages = imageStore.getActiveImages();
+        const images: GameItemImagesJson = Object.fromEntries(
+            activeImages.map(([name, image]) => [image.key ?? name, image.offset])
+        );
+        return images;
+    }
+
     function generateGameData({
         description,
         factoryMap,
+        images,
         productMap,
         recipeDictionaryArray,
     }: {
         description: GameDescriptionCoiJson;
         factoryMap: Map<string, GameItemCoiJson>;
+        images: GameItemImagesJson;
         productMap: Map<string, GameItemCoiJson>;
         recipeDictionaryArray: GameRecipeDictionaryCoiJson[];
     }) {
@@ -59,6 +70,7 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
             description,
             items,
             recipes: recipeDictionaryArray,
+            images,
         };
         return gameData;
     }
@@ -70,9 +82,10 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
         const productGenerator = createProductGenerator(keyGen, imageStore, gameDataExport.product);
         const { productMap } = await productGenerator.generate();
 
+        const images = generateImages();
         const description = generateDescription();
 
-        const gameData = generateGameData({ factoryMap, recipeDictionaryArray, productMap, description });
+        const gameData = generateGameData({ factoryMap, recipeDictionaryArray, productMap, images, description });
         return gameData;
     }
 

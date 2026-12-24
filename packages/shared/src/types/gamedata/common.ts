@@ -77,7 +77,11 @@ export type GameDescriptionBaseJson = {
 
 export type GameItemImageJson = [number, number];
 
+export type GameItemImagesJson = Record<string, GameItemImageJson>;
+
 export type GameItemLocaleJson = [string, string][];
+
+export type GameItemLocalesJson = Record<string, GameItemLocaleJson>;
 
 export type GameDataBaseJson<
     D extends GameDescriptionBaseJson = GameDescriptionBaseJson,
@@ -85,6 +89,7 @@ export type GameDataBaseJson<
     R extends GameRecipeDictionaryBaseJson = GameRecipeDictionaryBaseJson,
 > = {
     description: D;
+    images?: GameItemImagesJson;
     items: I[];
     locale?: GameItemLocaleJson;
     recipes: R[];
