@@ -1,7 +1,17 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { BlendMode, intToRGBA, Jimp, type JimpInstance, JimpMime, loadFont, measureText, ResizeStrategy } from 'jimp';
+import {
+    BlendMode,
+    ColorActionName,
+    intToRGBA,
+    Jimp,
+    type JimpInstance,
+    JimpMime,
+    loadFont,
+    measureText,
+    ResizeStrategy,
+} from 'jimp';
 import {
     SANS_8_BLACK,
     SANS_10_BLACK,
@@ -24,6 +34,9 @@ export type ImageOffset = [number, number];
 
 const SUPPORTED_IMAGES = new Set(['.bpm', '.gif', '.ico', '.jpeg', '.jpg', '.png', '.tif', '.tiff']);
 
+const TOO_WHITE = 0.75;
+const TOO_BLACK = 0.1;
+
 export function createImageSourceDir(dir: string, recursive?: boolean): ImageSource {
     async function enumerateDir() {
         const images: SignleImage[] = [];
@@ -33,7 +46,7 @@ export function createImageSourceDir(dir: string, recursive?: boolean): ImageSou
             const ext = path.extname(entry.name);
             if (!SUPPORTED_IMAGES.has(ext.toLowerCase())) continue;
             const name = path.basename(entry.name, ext);
-            const filepath = path.join(dir, entry.name);
+            const filepath = path.join(entry.parentPath, entry.name);
             images.push({ name, reader: () => Jimp.read(filepath) });
         }
         return images;
@@ -159,7 +172,7 @@ export function createPlaceholderBuilder({ RESOLUTION = 32, LETTERS = 1 } = {}) 
     };
 }
 
-export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } = {}) {
+export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1, FIX_COLORS = true } = {}) {
     const images = new Map<string, SignleImage>();
     const caseInsensitiveNames = new Map<string, SignleImage>();
     const caseSensitiveNames = new Set<string>();
@@ -168,6 +181,7 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
     type CachedImage = {
         dominantColor: string;
         image: JimpInstance;
+        luminance: number;
     };
     const imageCache = new Map<string, CachedImage>();
 
@@ -215,10 +229,31 @@ export function createImageStore({ RESOLUTION = 32, COLUMNS = 10, LETTERS = 1 } 
             image.resize({ w: RESOLUTION, h: RESOLUTION, mode: ResizeStrategy.BEZIER });
         }
 
-        const dominantColor = intToRGBA(image.dominantColor() ?? 0);
-        const dominantColorCss = tinycolor(dominantColor).toHex8String();
+        let dominantColor = tinycolor(intToRGBA(image.dominantColor() ?? 0));
+        let dominantColorCss = dominantColor.toHex8String();
+        const luminance = dominantColor.getLuminance();
 
-        const imageData = { image, dominantColor: dominantColorCss };
+        let changed = false;
+        if (FIX_COLORS) {
+            if (luminance > TOO_WHITE) {
+                console.warn(`Image is too white: ${luminance} => ${name}`);
+                const amount = Math.round(((luminance - TOO_WHITE) / (1 - TOO_WHITE)) * 30) + 10;
+                image.color([{ apply: ColorActionName.DARKEN, params: [amount] }]);
+                changed = true;
+            } else if (luminance < TOO_BLACK) {
+                console.warn(`Image is too black: ${luminance} => ${name}`);
+                const amount = Math.round(((TOO_BLACK - luminance) / TOO_BLACK) * 30) + 10;
+                image.color([{ apply: ColorActionName.LIGHTEN, params: [amount] }]);
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            dominantColor = tinycolor(intToRGBA(image.dominantColor() ?? 0));
+            dominantColorCss = dominantColor.toHex8String();
+        }
+
+        const imageData = { image, dominantColor: dominantColorCss, luminance };
         imageCache.set(name, imageData);
         return imageData;
     }

@@ -34,6 +34,7 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
     const uniqueNames = new Set<string>();
     const usedNamesByType = new Map<string, Map<string, string>>();
     const emptyMap = new Map<string, string>();
+    const reverseKeys = new Map<string, string>(Object.entries(keysJson.keys).map(([k, v]) => [v, k]));
 
     function encodeKey(key: number) {
         let ret = '';
@@ -57,6 +58,7 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
             keysJson.lastKey ??= -1;
             const newKey = encodeKey(++keysJson.lastKey);
             keysJson.keys![name] = newKey;
+            reverseKeys.set(newKey, name);
             key = newKey;
         }
 
@@ -90,7 +92,12 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
         return getKey(name, type);
     }
 
+    function getNameForKey(key: string) {
+        return reverseKeys.get(key);
+    }
+
     function saveKeyFile() {
+        fs.mkdirSync(path.dirname(keyStorePath), { recursive: true });
         fs.writeFileSync(keyStorePath, JSON.stringify(keysJson, null, '  '));
     }
 
@@ -103,6 +110,7 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
         getKey,
         getUniqueKey,
         getExistingKey,
+        getNameForKey,
         saveKeyFile,
         getUsedNamesByType,
     };

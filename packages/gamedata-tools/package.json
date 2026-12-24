@@ -25,6 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/tinycolor2": "^1.4.6"
+    "@types/tinycolor2": "^1.4.6",
+    "tsx": "catalog:"
   }
 }

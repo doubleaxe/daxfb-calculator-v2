@@ -67,7 +67,11 @@ export function createSimpleFactoryGenerator(
         if (resources.Workers) {
             ioArray.push(makeIo(CommonIoId.Worker, resources.Workers));
         }
-        if (resources.MaintenanceCost) {
+        if (
+            resources.MaintenanceCost &&
+            resources.MaintenanceCost.Id !== '__PHANTOM__VIRTUAL__' &&
+            resources.MaintenanceCost.Quantity
+        ) {
             //wiki says idle buildings consume 30% of maintenance.
             //it is too hard to solve, so we just assume maintenance is scaled with building count
             const name = makeProductId(resources.MaintenanceCost.Id);
@@ -133,17 +137,19 @@ export function createSimpleFactoryGenerator(
             IsInput: false,
         });
 
+        //remove insignificant factories
+        /*
         if (!input?.hasCustomIo && !output?.ioArray?.length) {
-            //remove insignificant factories
             return [];
         }
+        */
 
         let name = makeProductId(recipeExport.Id);
         if (!name || name === 'RecipeForUiData') {
             name = factoryExport.Id;
         }
         const _recipe: GameRecipeCoiJson = {
-            key: keyGen.getUniqueKey(name, CommonKeyType.recipe),
+            key: keyGen.getKey(name, CommonKeyType.recipe),
             input: input?.ioArray,
             output: output?.ioArray,
             time: recipeExport.Duration,
@@ -152,7 +158,7 @@ export function createSimpleFactoryGenerator(
     }
 
     function mapCost(cost: QuantityExport): GameItemRefCoiJson {
-        return makeItem(cost.Id, cost.Quantity);
+        return makeItem(makeProductId(cost.Id), cost.Quantity);
     }
 
     async function generateFactories() {
@@ -186,6 +192,15 @@ export function createSimpleFactoryGenerator(
             if (!recipes.length) {
                 console.log(`No recipes for factory: ${name}`);
                 continue;
+            }
+
+            const duplicateRecipeNames = [
+                ...new Set(
+                    recipes.map((r) => r.key).filter((k, index) => recipes.findIndex((r0) => r0.key === k) !== index)
+                ),
+            ].map((k) => keyGen.getNameForKey(k));
+            if (duplicateRecipeNames.length) {
+                throw new Error(`Duplicate recipe ids for: ${name}, [${duplicateRecipeNames.join(',')}]`);
             }
 
             const recipeDictionary: GameRecipeDictionaryCoiJson = {

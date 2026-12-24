@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import type z from 'zod';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const __packages = path.resolve(__dirname, '..', '..', '..');
+export const __src = path.resolve(__dirname, '..');
+export const __packages = path.resolve(__src, '..', '..');
 export const __root = path.resolve(__packages, '..');
 export const __gamedata = path.join(__packages, 'gamedata-generated', 'src', 'gamedata');
 
