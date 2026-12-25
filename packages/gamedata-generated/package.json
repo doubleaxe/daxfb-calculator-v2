@@ -9,12 +9,10 @@
   },
   "type": "module",
   "scripts": {
-    "lint": "eslint --fix .",
-    "format": "prettier --write .",
-    "check": "tsc --noEmit"
+    "format": "prettier --write ."
   },
   "exports": {
-    "./coi/*": "./src/gamedata/coi/*",
+    "./coi/*": "./src/gamedata/games/coi/*",
     "./package.json": "./package.json"
   },
   "dependencies": {

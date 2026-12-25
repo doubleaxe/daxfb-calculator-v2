@@ -116,7 +116,7 @@ export function createKeyGen(sourceDir: string) {
 
     function saveKeyFile() {
         fs.mkdirSync(path.dirname(keyStorePath), { recursive: true });
-        fs.writeFileSync(keyStorePath, JSON.stringify(keysJson, null, '  '));
+        fs.writeFileSync(keyStorePath, JSON.stringify(keysJson, null, 1));
     }
 
     function getUsedNamesByType(type: string) {

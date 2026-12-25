@@ -1,3 +1,5 @@
+import type { GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
+
 import { __gamedata, __root, __src, createFileHandler } from '#tools-common/FileHandler.js';
 import { createImageSourceDir, createImageStore } from '#tools-common/ImageStore.js';
 import { createKeyGen } from '#tools-common/KeyGen.js';
@@ -22,7 +24,7 @@ export async function generateGameData() {
     keyGen.saveKeyFile();
 
     // save images to separate file for better git diffs
-    const images = gameData.images;
+    const images: GameItemImagesJson = { images: gameData.images! };
     gameData.images = undefined;
     await tagretDir.writeJson('game.json', gameData);
     await tagretDir.writeJson('image.json', images);

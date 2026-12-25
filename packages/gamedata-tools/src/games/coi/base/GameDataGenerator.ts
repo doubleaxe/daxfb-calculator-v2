@@ -46,9 +46,9 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
 
     function generateImages() {
         const activeImages = imageStore.getActiveImages();
-        const images: GameItemImagesJson = Object.fromEntries(
-            activeImages.map(([name, image]) => [image.key ?? name, image.offset])
-        );
+        const images: GameItemImagesJson = {
+            images: Object.fromEntries(activeImages.map(([name, image]) => [image.key ?? name, image.offset])),
+        };
         return images;
     }
 
@@ -70,7 +70,7 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
             description,
             items,
             recipes: recipeDictionaryArray,
-            images,
+            images: images.images,
         };
         return gameData;
     }

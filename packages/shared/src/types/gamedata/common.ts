@@ -77,11 +77,13 @@ export type GameDescriptionBaseJson = {
 
 export type GameItemImageJson = [number, number];
 
-export type GameItemImagesJson = Record<string, GameItemImageJson>;
+// this is for vite optimizer to calm itself and not export every key of every image
+export type GameItemImagesJson = { images: Record<string, GameItemImageJson> };
 
 export type GameItemLocaleJson = [string, string][];
 
-export type GameItemLocalesJson = Record<string, GameItemLocaleJson>;
+// this is for vite optimizer to calm itself and not export every key of every locale
+export type GameItemLocalesJson = { locales: Record<string, GameItemLocaleJson> };
 
 export type GameDataBaseJson<
     D extends GameDescriptionBaseJson = GameDescriptionBaseJson,
@@ -89,7 +91,7 @@ export type GameDataBaseJson<
     R extends GameRecipeDictionaryBaseJson = GameRecipeDictionaryBaseJson,
 > = {
     description: D;
-    images?: GameItemImagesJson;
+    images?: GameItemImagesJson['images'];
     items: I[];
     locale?: GameItemLocaleJson;
     recipes: R[];

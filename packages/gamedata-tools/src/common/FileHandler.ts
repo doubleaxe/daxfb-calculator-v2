@@ -41,7 +41,7 @@ export function createFileHandler(...rootDirs: string[]) {
     }
 
     async function writeJson(filePath: string, data: unknown): Promise<void> {
-        const json = JSON.stringify(data, null, 2);
+        const json = JSON.stringify(data, null, 1);
         await writeFile(filePath, Buffer.from(json, 'utf8'));
     }
 
