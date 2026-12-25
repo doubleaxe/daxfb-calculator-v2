@@ -31,13 +31,13 @@ export async function generateGameData() {
     // save images to separate file for better git diffs
     const images: GameItemImagesJson = { images: gameData.images! };
     gameData.images = undefined;
-    await tagretDir.writeJson('game.json', gameData);
-    await tagretDir.writeJson('image.json', images);
+    await tagretDir.writeJson('coi-game.json', gameData);
+    await tagretDir.writeJson('coi-image.json', images);
     for (const [localeName, locale] of Object.entries(locales)) {
-        await tagretDir.writeJson(`locales/${localeName}.json`, locale);
+        await tagretDir.writeJson(`locales/coi-${localeName}.json`, locale);
     }
 
     const { imageLight, imageDark } = await imageStore.composeImageAtlas();
-    await tagretDir.writeFile('image-light.png', imageLight);
-    await tagretDir.writeFile('image-dark.png', imageDark);
+    await tagretDir.writeFile('coi-image-light.png', imageLight);
+    await tagretDir.writeFile('coi-image-dark.png', imageDark);
 }

@@ -12,7 +12,7 @@
     "lint": "eslint --fix .",
     "format": "prettier --write .",
     "check": "tsc --noEmit",
-    "generate": "tsx src/main"
+    "gen": "tsx src/main"
   },
   "imports": {
     "#gamedata-tools/*": "./src/*",

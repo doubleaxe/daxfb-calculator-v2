@@ -82,9 +82,6 @@ export type GameItemImagesJson = { images: Record<string, GameItemImageJson> };
 
 export type GameItemLocaleJson = [string, string][];
 
-// this is for vite optimizer to calm itself and not export every key of every locale
-export type GameItemLocalesJson = { locales: Record<string, GameItemLocaleJson> };
-
 export type GameDataBaseJson<
     D extends GameDescriptionBaseJson = GameDescriptionBaseJson,
     I extends GameItemBaseJson = GameItemBaseJson,
