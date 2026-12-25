@@ -252,10 +252,11 @@ export abstract class ParsedGameDataBaseImpl<
         const parsedItems = new Map<string, ITM>();
         const parsedRecipes = new Map<string, REC>();
 
-        const localeJson = gameData.locale ?? [];
-        const locale: GameItemLocale = new Map<string, string>(localeJson.map(([key, value]) => [key, value]));
+        const imageMap = new Map(Object.entries(gameData.images ?? {}));
+        const localeMap: GameItemLocale = new Map<string, string>(gameData.locale ?? []);
         gameData.items.forEach((value, index) => {
-            const item = createGameItem(value, locale, index);
+            value.image ??= imageMap.get(value.key);
+            const item = createGameItem(value, localeMap, index);
             parsedItems.set(value.key, item);
         });
 

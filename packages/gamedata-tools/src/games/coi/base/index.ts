@@ -5,8 +5,10 @@ import { createImageSourceDir, createImageStore } from '#tools-common/ImageStore
 import { createKeyGen } from '#tools-common/KeyGen.js';
 
 import { createGameDataGenerator, loadGameDataExport } from './GameDataGenerator.js';
+import { createLocaleGenerator } from './LocaleGenerator.js';
 
 export async function generateGameData() {
+    const localeDir = createFileHandler(__root, '../daxfb-calculator-game-data-export/coi/locale');
     const sourceDir = createFileHandler(__root, '../daxfb-calculator-game-data-export/coi/base');
     const tagretDir = createFileHandler(__gamedata, 'games/coi/base');
     const projectDir = createFileHandler(__src, 'games/coi/base');
@@ -16,10 +18,13 @@ export async function generateGameData() {
     await imageStore.addImageSource(createImageSourceDir(projectDir.resolve('images')));
 
     const keyGen = createKeyGen(tagretDir.resolve());
+    const localeGenerator = createLocaleGenerator(localeDir);
 
     const gameDataExport = await loadGameDataExport(sourceDir);
-    const gameDataGenerator = createGameDataGenerator(keyGen, imageStore, gameDataExport);
+    const gameDataGenerator = createGameDataGenerator(keyGen, imageStore, gameDataExport, localeGenerator.localeMap);
     const gameData = await gameDataGenerator.generate();
+
+    const { locales } = await localeGenerator.generate();
 
     keyGen.saveKeyFile();
 
@@ -28,6 +33,9 @@ export async function generateGameData() {
     gameData.images = undefined;
     await tagretDir.writeJson('game.json', gameData);
     await tagretDir.writeJson('image.json', images);
+    for (const [localeName, locale] of Object.entries(locales)) {
+        await tagretDir.writeJson(`locales/${localeName}.json`, locale);
+    }
 
     const { imageLight, imageDark } = await imageStore.composeImageAtlas();
     await tagretDir.writeFile('image-light.png', imageLight);

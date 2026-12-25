@@ -3,11 +3,17 @@ import type { GameItemCoiJson } from '@daxfb/shared/types/gamedata/coi.js';
 import type { ImageStore } from '#tools-common/ImageStore.js';
 import { CommonKeyType, type KeyGen } from '#tools-common/KeyGen.js';
 
+import type { LocaleMap } from './LocaleGenerator.js';
 import type { ProductExport } from './schema.js';
 import { InternalProducts, makeProductId } from './utils.js';
 
 // should be executed after building factories
-export function createProductGenerator(keyGen: KeyGen, imageStore: ImageStore, productExportArray: ProductExport[]) {
+export function createProductGenerator(
+    keyGen: KeyGen,
+    imageStore: ImageStore,
+    productExportArray: ProductExport[],
+    localeMap: LocaleMap
+) {
     async function generateProducts(productMap: Map<string, GameItemCoiJson>) {
         const usedProductsMap = keyGen.getUsedNamesByType(CommonKeyType.product);
         const productExportMap = new Map(productExportArray.map((p) => [makeProductId(p.Id), p]));
@@ -29,6 +35,10 @@ export function createProductGenerator(keyGen: KeyGen, imageStore: ImageStore, p
             // check key
             keyGen.checkUniqueName(name);
             keyGen.addRawName(name, productExport.Id);
+            localeMap.set(key, {
+                localeKey: productExport.Name.Id,
+                fallbackName: productExport.Name.Text,
+            });
             const product: GameItemCoiJson = {
                 key,
                 name,

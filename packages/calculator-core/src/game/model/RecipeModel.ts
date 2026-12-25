@@ -79,16 +79,16 @@ export abstract class RecipeModelBaseImpl {
     }
 
     get visibleInput(): RecipeIOModelBase[] {
-        return this.__input.filter((ioPort) => !ioPort.isHidden);
+        return this.__input.filter((ioPort) => !ioPort.isHiddenInUi);
     }
     get invisibleInput(): RecipeIOModelBase[] {
-        return this.__input.filter((ioPort) => ioPort.isHidden);
+        return this.__input.filter((ioPort) => ioPort.isHiddenInUi);
     }
     get visibleOutput(): RecipeIOModelBase[] {
-        return this.__output.filter((ioPort) => !ioPort.isHidden);
+        return this.__output.filter((ioPort) => !ioPort.isHiddenInUi);
     }
     get invisibleOutput(): RecipeIOModelBase[] {
-        return this.__output.filter((ioPort) => ioPort.isHidden);
+        return this.__output.filter((ioPort) => ioPort.isHiddenInUi);
     }
 
     getIoPortByKey(key: string): RecipeIOModelBase | undefined {

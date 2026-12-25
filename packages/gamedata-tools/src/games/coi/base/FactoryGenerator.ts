@@ -11,13 +11,15 @@ import type { ImageStore } from '#tools-common/ImageStore.js';
 import { CommonKeyType, type KeyGen } from '#tools-common/KeyGen.js';
 
 import { getBackwardCompatibleRecipeId } from './Compatibility.js';
+import type { LocaleMap } from './LocaleGenerator.js';
 import type { FactoryBasicExport, QuantityExport, RecipeExport } from './schema.js';
 import { InternalProducts, makeProductId } from './utils.js';
 
 export function createSimpleFactoryGenerator(
     keyGen: KeyGen,
     imageStore: ImageStore,
-    factoryExportArray: FactoryBasicExport[]
+    factoryExportArray: FactoryBasicExport[],
+    localeMap: LocaleMap
 ) {
     type AdditionalResources = {
         Computing?: number;
@@ -168,6 +170,10 @@ export function createSimpleFactoryGenerator(
         for (const factoryExport of factoryExportArray) {
             const name = factoryExport.Id;
             const key = keyGen.getUniqueKey(name, CommonKeyType.factory);
+            localeMap.set(key, {
+                localeKey: factoryExport.Name.Id,
+                fallbackName: factoryExport.Name.Text,
+            });
 
             const recipes = (
                 factoryExport.Recipes?.length

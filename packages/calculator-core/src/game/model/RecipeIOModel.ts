@@ -37,8 +37,8 @@ export abstract class RecipeIOModelBaseImpl extends ItemModelBaseImpl {
     get ioPortId() {
         return this.__itemId;
     }
-    get isHidden() {
-        return !!(this.__ioPort.flags & GameRecipeIOFlagsBase.Hidden);
+    get isHiddenInUi() {
+        return !!(this.__ioPort.flags & GameRecipeIOFlagsBase.HiddenInUi);
     }
     get isFlipped() {
         return this.__recipe.__factory.isFlipped;

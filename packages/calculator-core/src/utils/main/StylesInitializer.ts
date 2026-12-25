@@ -18,12 +18,12 @@ export default function useStylesInitializer({ gameData, iconsPath }: Props) {
 --game-icon-size: ${imageSize}px;
 --game-icon-size-half: ${imageSize >> 1}px;
 --game-icon-size-quarter: ${imageSize >> 2}px;
-};
+}
 :root:not(.daxfb-dark) {
---game-icon-path: url(${iconsPath[0]});
-};
-:root(.daxfb-dark) {
---game-icon-path: url(${iconsPath[1]});
+--game-icon-path: url("${iconsPath[0]}");
+}
+:root.daxfb-dark {
+--game-icon-path: url("${iconsPath[1]}");
 }`;
         document.head.appendChild(style);
     });

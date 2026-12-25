@@ -12,6 +12,7 @@ import type { KeyGen } from '#tools-common/KeyGen.js';
 
 import { createSimpleFactoryGenerator } from './FactoryGenerator.js';
 import { factoryBasicFileSchema, productFileSchema, versionFileSchema } from './FileSchema.js';
+import type { LocaleMap } from './LocaleGenerator.js';
 import { createProductGenerator } from './ProductGenerator.js';
 
 export async function loadGameDataExport(rootDir: FileHandler) {
@@ -28,7 +29,12 @@ export async function loadGameDataExport(rootDir: FileHandler) {
 
 export type GameDataExport = Awaited<ReturnType<typeof loadGameDataExport>>;
 
-export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, gameDataExport: GameDataExport) {
+export function createGameDataGenerator(
+    keyGen: KeyGen,
+    imageStore: ImageStore,
+    gameDataExport: GameDataExport,
+    localeMap: LocaleMap
+) {
     function generateDescription() {
         const gameVersion = gameDataExport.version.GameVersion;
         const description: GameDescriptionCoiJson = {
@@ -54,18 +60,15 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
 
     function generateGameData({
         description,
-        factoryMap,
         images,
-        productMap,
+        items,
         recipeDictionaryArray,
     }: {
         description: GameDescriptionCoiJson;
-        factoryMap: Map<string, GameItemCoiJson>;
         images: GameItemImagesJson;
-        productMap: Map<string, GameItemCoiJson>;
+        items: GameItemCoiJson[];
         recipeDictionaryArray: GameRecipeDictionaryCoiJson[];
     }) {
-        const items = [...factoryMap.values(), ...productMap.values()];
         const gameData: GameDataCoiJson = {
             description,
             items,
@@ -76,16 +79,22 @@ export function createGameDataGenerator(keyGen: KeyGen, imageStore: ImageStore, 
     }
 
     async function generate() {
-        const simpleFactoryGenerator = createSimpleFactoryGenerator(keyGen, imageStore, gameDataExport.factory_basic);
+        const simpleFactoryGenerator = createSimpleFactoryGenerator(
+            keyGen,
+            imageStore,
+            gameDataExport.factory_basic,
+            localeMap
+        );
         const { factoryMap, recipeDictionaryArray } = await simpleFactoryGenerator.generate();
 
-        const productGenerator = createProductGenerator(keyGen, imageStore, gameDataExport.product);
+        const productGenerator = createProductGenerator(keyGen, imageStore, gameDataExport.product, localeMap);
         const { productMap } = await productGenerator.generate();
 
         const images = generateImages();
         const description = generateDescription();
+        const items = [...factoryMap.values(), ...productMap.values()];
 
-        const gameData = generateGameData({ factoryMap, recipeDictionaryArray, productMap, images, description });
+        const gameData = generateGameData({ items, recipeDictionaryArray, images, description });
         return gameData;
     }
 

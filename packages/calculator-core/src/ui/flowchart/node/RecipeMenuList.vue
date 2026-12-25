@@ -35,7 +35,7 @@ const items = computed<MenuItem[]>(() =>
 );
 
 function isVisible(ioPort: GameRecipeIOBase) {
-    return !((ioPort.flags ?? 0) & GameRecipeIOFlagsBase.Hidden);
+    return !((ioPort.flags ?? 0) & GameRecipeIOFlagsBase.HiddenInUi);
 }
 
 function visibleInput(recipe: GameRecipeBase) {
