@@ -10,6 +10,7 @@ import { GameRecipeIOFlagsCoi } from '@daxfb/shared/types/gamedata/coi.js';
 import type { ImageStore } from '#tools-common/ImageStore.js';
 import { CommonKeyType, type KeyGen } from '#tools-common/KeyGen.js';
 
+import { getBackwardCompatibleRecipeId } from './Compatibility.js';
 import type { FactoryBasicExport, QuantityExport, RecipeExport } from './schema.js';
 import { InternalProducts, makeProductId } from './utils.js';
 
@@ -143,7 +144,7 @@ export function createSimpleFactoryGenerator(
             return [];
         }
 
-        let name = makeProductId(recipeExport.Id);
+        let name = getBackwardCompatibleRecipeId(factoryExport.Id, recipeExport.Id);
         if (!name || name === 'RecipeForUiData') {
             name = factoryExport.Id;
         }

@@ -28,6 +28,7 @@ export function createProductGenerator(keyGen: KeyGen, imageStore: ImageStore, p
 
             // check key
             keyGen.checkUniqueName(name);
+            keyGen.addRawName(name, productExport.Id);
             const product: GameItemCoiJson = {
                 key,
                 name,

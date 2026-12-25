@@ -16,11 +16,9 @@ export const CommonKeyType = {
 const CHARS = [...'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const CHARS_LENGTH = CHARS.length;
 
-export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
+export function createKeyGen(sourceDir: string) {
     const keyStorePath = path.join(sourceDir, 'keys.json');
     function loadKeyFile(): KeysJson {
-        if (isRebuildKeys) return {};
-
         try {
             return JSON.parse(fs.readFileSync(keyStorePath, 'utf8')) as KeysJson;
         } catch (err) {
@@ -32,9 +30,15 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
     const keysJson: KeysJson = loadKeyFile();
     keysJson.keys ??= {};
     const uniqueNames = new Set<string>();
+    // type => [name, key]
     const usedNamesByType = new Map<string, Map<string, string>>();
     const emptyMap = new Map<string, string>();
+    // key => name
     const reverseKeys = new Map<string, string>(Object.entries(keysJson.keys).map(([k, v]) => [v, k]));
+
+    type RawNameObject = { name: string; rawName: string };
+    const rawNameMap = new Map<string, RawNameObject>();
+    const rawNameByNameMap = new Map<string, RawNameObject>();
 
     function encodeKey(key: number) {
         let ret = '';
@@ -43,6 +47,20 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
             key = Math.floor(key / CHARS_LENGTH);
         } while (key > 0);
         return ret;
+    }
+
+    function addRawName(name: string, rawName: string) {
+        const obj = { name, rawName };
+        rawNameMap.set(rawName, obj);
+        rawNameByNameMap.set(name, obj);
+    }
+
+    function getRawNameForName(name: string) {
+        return rawNameByNameMap.get(name)?.rawName ?? name;
+    }
+
+    function getNameForRawName(rawName: string) {
+        return rawNameMap.get(rawName)?.name ?? rawName;
     }
 
     function checkUniqueName(name: string) {
@@ -111,6 +129,9 @@ export function createKeyGen(sourceDir: string, isRebuildKeys?: boolean) {
         getUniqueKey,
         getExistingKey,
         getNameForKey,
+        addRawName,
+        getRawNameForName,
+        getNameForRawName,
         saveKeyFile,
         getUsedNamesByType,
     };
