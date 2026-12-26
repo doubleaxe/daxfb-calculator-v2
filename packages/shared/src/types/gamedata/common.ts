@@ -82,6 +82,13 @@ export type GameItemImagesJson = { images: Record<string, GameItemImageJson> };
 
 export type GameItemLocaleJson = [string, string][];
 
+export type GameDataLocalesJson = {
+    locales: {
+        file: string;
+        locale: string;
+    }[];
+};
+
 export type GameDataBaseJson<
     D extends GameDescriptionBaseJson = GameDescriptionBaseJson,
     I extends GameItemBaseJson = GameItemBaseJson,

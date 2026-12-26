@@ -7,13 +7,13 @@ import { GameDataCoiImpl } from '#game-ui-coi/game/parser/ParsedGameData.js';
 import PageInitializer from '#game-ui-coi/ui/PageInitializer.vue';
 
 async function loadAssets() {
-    const gameDataImport = import('@daxfb/gamedata-generated/coi/base/coi-game.json').then(
+    const gameDataImport = import('@daxfb/gamedata-generated/coi/base/game.json').then(
         (i: unknown) => (i as { default: GameDataCoiJson }).default
     );
-    const gameImagesImport = import('@daxfb/gamedata-generated/coi/base/coi-image.json').then(
+    const gameImagesImport = import('@daxfb/gamedata-generated/coi/base/image.json').then(
         (i: unknown) => (i as { default: GameItemImagesJson }).default
     );
-    const gameLocaleImport = import('@daxfb/gamedata-generated/coi/base/locales/coi-en.json').then(
+    const gameLocaleImport = import('@daxfb/gamedata-generated/coi/base/locales/en.json').then(
         (i: unknown) => (i as { default: GameItemLocaleJson }).default
     );
     const [gameData, gameImages, gameLocale] = await Promise.all([gameDataImport, gameImagesImport, gameLocaleImport]);

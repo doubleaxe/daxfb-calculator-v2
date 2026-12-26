@@ -5,7 +5,8 @@ import { z } from 'zod';
 
 import type { FileHandler } from '#tools-common/FileHandler.js';
 
-export type LocaleMap = Map<string, { fallbackName: string; localeKey: string }>;
+type LocaleMap = Map<string, { fallbackName: string; localeKey: string }>;
+
 
 const localeFileSchema = z.array(z.array(z.string()).min(2));
 
@@ -58,6 +59,10 @@ export function createLocaleGenerator(localeDir: FileHandler) {
 
         translationCache.set(localeName, translations);
         return translations;
+    }
+
+    function addLocalizedString(id: string, localeKey: string, fallbackName: string) {
+        localeMap.set(id, { localeKey, fallbackName });
     }
 
     function constructLocale(
@@ -127,7 +132,9 @@ export function createLocaleGenerator(localeDir: FileHandler) {
     }
 
     return {
-        localeMap,
+        addLocalizedString,
         generate,
     };
 }
+
+export type LocaleGenerator = ReturnType<typeof createLocaleGenerator>;

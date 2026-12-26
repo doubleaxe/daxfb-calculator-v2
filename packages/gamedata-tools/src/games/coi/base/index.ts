@@ -1,4 +1,4 @@
-import type { GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
+import type { GameDataLocalesJson, GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
 
 import { __gamedata, __root, __src, createFileHandler } from '#tools-common/FileHandler.js';
 import { createImageSourceDir, createImageStore } from '#tools-common/ImageStore.js';
@@ -21,7 +21,7 @@ export async function generateGameData() {
     const localeGenerator = createLocaleGenerator(localeDir);
 
     const gameDataExport = await loadGameDataExport(sourceDir);
-    const gameDataGenerator = createGameDataGenerator(keyGen, imageStore, gameDataExport, localeGenerator.localeMap);
+    const gameDataGenerator = createGameDataGenerator(keyGen, imageStore, gameDataExport, localeGenerator);
     const gameData = await gameDataGenerator.generate();
 
     const { locales } = await localeGenerator.generate();
@@ -31,13 +31,19 @@ export async function generateGameData() {
     // save images to separate file for better git diffs
     const images: GameItemImagesJson = { images: gameData.images! };
     gameData.images = undefined;
-    await tagretDir.writeJson('coi-game.json', gameData);
-    await tagretDir.writeJson('coi-image.json', images);
+    await tagretDir.writeJson('game.json', gameData);
+    await tagretDir.writeJson('image.json', images);
+    const localeFiles: GameDataLocalesJson['locales'] = [];
     for (const [localeName, locale] of Object.entries(locales)) {
-        await tagretDir.writeJson(`locales/coi-${localeName}.json`, locale);
+        const fileName = `${localeName}.json`;
+        localeFiles.push({ file: fileName, locale: localeName });
+        await tagretDir.writeJson(`locales/${fileName}`, locale);
     }
+    localeFiles.sort((a, b) => a.locale.localeCompare(b.locale));
+    const localesJson: GameDataLocalesJson = { locales: localeFiles };
+    await tagretDir.writeJson('locales.json', localesJson);
 
     const { imageLight, imageDark } = await imageStore.composeImageAtlas();
-    await tagretDir.writeFile('coi-image-light.png', imageLight);
-    await tagretDir.writeFile('coi-image-dark.png', imageDark);
+    await tagretDir.writeFile('image-light.png', imageLight);
+    await tagretDir.writeFile('image-dark.png', imageDark);
 }
