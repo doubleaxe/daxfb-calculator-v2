@@ -3,6 +3,7 @@ import { useHistoryManager } from '@daxfb/core/game/actions/index.js';
 import { GameIdParam, getCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import { css } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
+import { useDarkModeStore } from '@daxfb/ui-shared/stores/DarkModeStore.js';
 import {
     PhArrowSquareIn,
     PhArrowUUpLeft,
@@ -20,7 +21,6 @@ import Button from 'primevue/button';
 import Divider from 'primevue/divider';
 import { ref } from 'vue';
 
-import { useDarkModeStore } from '#core/stores/DarkModeStore.js';
 import { useFactoryPaletteState } from '#core/stores/FactoryPaletteState.js';
 import { type SummaryPanelWidthType, useSummaryPanelState } from '#core/stores/SummaryPanelState.js';
 

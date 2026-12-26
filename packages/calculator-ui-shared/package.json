@@ -1,0 +1,33 @@
+{
+  "name": "@daxfb/ui-shared",
+  "private": true,
+  "version": "2.0.0-alpha.1",
+  "license": "MIT",
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "lint": "eslint --fix .",
+    "format": "prettier --write .",
+    "check": "vue-tsc --noEmit"
+  },
+  "imports": {
+    "#ui-shared/*": "./src/*"
+  },
+  "exports": {
+    "./stores/*.js": "./src/stores/*.ts",
+    "./ui/*.vue": "./src/ui/*.vue",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@vueuse/core": "catalog:",
+    "tslib": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

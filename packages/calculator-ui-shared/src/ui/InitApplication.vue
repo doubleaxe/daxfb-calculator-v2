@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useProvideDarkModeStore } from '#core/stores/DarkModeStore.js';
+import { useProvideDarkModeStore } from '#ui-shared/stores/DarkModeStore.js';
 
 useProvideDarkModeStore();
 </script>

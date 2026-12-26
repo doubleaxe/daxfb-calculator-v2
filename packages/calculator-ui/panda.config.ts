@@ -12,6 +12,7 @@ export default defineConfig({
     include: [
         './node_modules/@daxfb/core/src/**/*.{ts,vue}',
         './node_modules/@daxfb/games.coi/src/**/*.{ts,vue}',
+        './node_modules/@daxfb/ui-shared/src/**/*.{ts,vue}',
         './src/**/*.{ts,vue}',
     ],
 });

@@ -137,6 +137,9 @@ importers:
       '@daxfb/styles':
         specifier: workspace:*
         version: link:../calculator-styles
+      '@daxfb/ui-shared':
+        specifier: workspace:*
+        version: link:../calculator-ui-shared
       '@dnd-kit/dom':
         specifier: 'catalog:'
         version: 0.5.0
@@ -262,6 +265,9 @@ importers:
       '@daxfb/styles':
         specifier: workspace:*
         version: link:../calculator-styles
+      '@daxfb/ui-shared':
+        specifier: workspace:*
+        version: link:../calculator-ui-shared
       '@dnd-kit/dom':
         specifier: 'catalog:'
         version: 0.5.0
@@ -320,6 +326,25 @@ importers:
       wait-on:
         specifier: 'catalog:'
         version: 9.1.0
+
+  packages/calculator-ui-shared:
+    dependencies:
+      '@vueuse/core':
+        specifier: 'catalog:'
+        version: 14.4.0(vue@3.5.42(typescript@5.9.3))
+      tslib:
+        specifier: 'catalog:'
+        version: 2.9.1
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.42(typescript@5.9.3)
+      vue-tsc:
+        specifier: 'catalog:'
+        version: 3.3.11(typescript@5.9.3)
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
 
   packages/gamedata-generated:
     dependencies:

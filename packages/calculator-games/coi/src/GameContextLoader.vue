@@ -3,6 +3,9 @@ import '@daxfb/core/types/ViteImport.js';
 
 import { useProvideGameDataBase } from '@daxfb/core/game/parser/index.js';
 import { loadGameAssets } from '@daxfb/core/utils/LoadGameAssets.js';
+import useStylesInitializer from '@daxfb/core/utils/main/StylesInitializer.js';
+import iconsPathDark from '@daxfb/gamedata-generated/coi/base/image-dark.png';
+import iconsPathLight from '@daxfb/gamedata-generated/coi/base/image-light.png';
 import type { GameDataCoiJson } from '@daxfb/shared/types/gamedata/coi.js';
 
 import { GameDataCoiImpl } from '#game-ui-coi/game/parser/ParsedGameData.js';
@@ -18,7 +21,8 @@ const { gameJson } = await loadGameAssets<GameDataCoiJson>({
     }),
     localesJsonImport: import('@daxfb/gamedata-generated/coi/base/locales.json'),
 });
-useProvideGameDataBase(new GameDataCoiImpl(gameJson));
+const gameData = useProvideGameDataBase(new GameDataCoiImpl(gameJson));
+useStylesInitializer({ gameData, iconsPath: [iconsPathLight, iconsPathDark] });
 </script>
 
 <template>

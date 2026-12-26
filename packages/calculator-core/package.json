@@ -33,6 +33,7 @@
   "dependencies": {
     "@daxfb/shared": "workspace:*",
     "@daxfb/styles": "workspace:*",
+    "@daxfb/ui-shared": "workspace:*",
     "@dnd-kit/dom": "catalog:",
     "@dnd-kit/vue": "catalog:",
     "@phosphor-icons/vue": "catalog:",

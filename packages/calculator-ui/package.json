@@ -36,6 +36,7 @@
     "@daxfb/games.coi": "workspace:*",
     "@daxfb/shared": "workspace:*",
     "@daxfb/styles": "workspace:*",
+    "@daxfb/ui-shared": "workspace:*",
     "@dnd-kit/dom": "catalog:",
     "@primeuix/themes": "catalog:",
     "@vueuse/core": "catalog:",
