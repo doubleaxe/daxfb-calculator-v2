@@ -49,24 +49,24 @@ export default defineConfig({
             output: {
                 chunkFileNames: (chunkInfo) => {
                     const name = chunkInfo.facadeModuleId ?? '';
-                    const match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.*)\.json$/i.exec(name);
+                    const match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.+)\.json.*$/i.exec(name);
                     const matchedName = match?.[1];
                     if (matchedName) {
-                        return `game/${matchedName.replaceAll('\\', '/')}-[hash].js`;
+                        return `games/${matchedName.replaceAll('\\', '/')}-[hash].js`;
                     }
                     return 'assets/[name]-[hash].js';
                 },
                 assetFileNames: (assetInfo) => {
                     const matchedName = assetInfo.originalFileNames
                         .map((name) => {
-                            const match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.*)\.[^.]+$/i.exec(
+                            const match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.+)\.[^.]+$/i.exec(
                                 name
                             );
                             return match?.[1];
                         })
                         .find((a) => a);
                     if (matchedName) {
-                        return `game/${matchedName.replaceAll('\\', '/')}-[hash][extname]`;
+                        return `games/${matchedName.replaceAll('\\', '/')}-[hash][extname]`;
                     }
                     return 'assets/[name]-[hash][extname]';
                 },

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import 'vite/types/import-meta.js';
+
 import InitApplication from '@daxfb/core/ui/InitApplication.vue';
 import { GameIdParam, GameIds } from '@daxfb/shared/common-utils/UrlParams.js';
 import { css } from '@daxfb/styles/css';
 import ProgressSpinner from 'primevue/progressspinner';
-import { computed, defineAsyncComponent, onErrorCaptured, onMounted, onUnmounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onErrorCaptured, onMounted, ref } from 'vue';
 
 const hasLoaded = ref(false);
 const asyncOptions = {
@@ -34,7 +36,7 @@ onMounted(() => {
     window.addEventListener('popstate', updateGameId);
 });
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
     window.removeEventListener('popstate', updateGameId);
 });
 

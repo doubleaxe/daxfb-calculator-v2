@@ -83,6 +83,7 @@ export type GameItemImagesJson = { images: Record<string, GameItemImageJson> };
 export type GameItemLocaleJson = [string, string][];
 
 export type GameDataLocalesJson = {
+    default: string;
     locales: {
         file: string;
         locale: string;

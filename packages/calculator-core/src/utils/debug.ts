@@ -1,11 +1,8 @@
+import '#core/types/ViteImport.js';
+
 import type { Values } from '@daxfb/shared/types/UtilityTypes.js';
 
-type MyImportMeta = {
-    readonly env?: {
-        readonly DEV?: boolean;
-    };
-};
-export const __DEBUG__ = !!(import.meta as MyImportMeta).env?.DEV;
+export const __DEBUG__ = !!import.meta.env?.DEV;
 
 export const LOG = {
     TRACE: 1,

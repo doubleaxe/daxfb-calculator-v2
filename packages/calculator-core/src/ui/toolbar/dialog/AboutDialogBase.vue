@@ -7,6 +7,7 @@ import { toRef } from 'vue';
 import { useGameDataBase } from '#core/game/parser/index.js';
 import { useToolbarBarStore } from '#core/stores/ToolbarBarStore.js';
 import { dialogClass } from '#core/styles/Dialog.js';
+import type { MyImportMetaEnv } from '#core/types/ViteImport.js';
 
 const gameData = useGameDataBase();
 const gameDescription = gameData.description;
@@ -22,14 +23,7 @@ function padNumber(num: number, padding = 2) {
     return num.toString().padStart(padding, '0');
 }
 
-type MyImportMeta = {
-    readonly env?: {
-        readonly VITE_BUILD_TIME?: string;
-        readonly VITE_VERSION?: string;
-    };
-};
-
-const env = (import.meta as MyImportMeta).env;
+const env = import.meta.env as MyImportMetaEnv | undefined;
 const buildVersion = env?.VITE_VERSION ?? 'unknown';
 const buildDate = env?.VITE_BUILD_TIME ? new Date(env.VITE_BUILD_TIME) : null;
 const buildTime =

@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 
 import type { GameDataBase } from '#core/game/parser/index.js';
 
@@ -28,7 +28,7 @@ export default function useStylesInitializer({ gameData, iconsPath }: Props) {
         document.head.appendChild(style);
     });
 
-    onUnmounted(() => {
+    onBeforeUnmount(() => {
         if (style) document.head.removeChild(style);
     });
 }

@@ -40,7 +40,7 @@ export async function generateGameData() {
         await tagretDir.writeJson(`locales/${fileName}`, locale);
     }
     localeFiles.sort((a, b) => a.locale.localeCompare(b.locale));
-    const localesJson: GameDataLocalesJson = { locales: localeFiles };
+    const localesJson: GameDataLocalesJson = { locales: localeFiles, default: 'en' };
     await tagretDir.writeJson('locales.json', localesJson);
 
     const { imageLight, imageDark } = await imageStore.composeImageAtlas();
