@@ -1,5 +1,5 @@
-import { GameIdParam, GameSavedParam, getCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import type { Values } from '@daxfb/shared/types/UtilityTypes.js';
+import { GameIdParam, GameSavedParam, getCurrentGameId } from '@daxfb/ui-shared/stores/GameIdStore.js';
 import { decode, encode, fromUint8Array, toUint8Array } from 'js-base64';
 import { deflate, inflate } from 'pako';
 

@@ -27,6 +27,7 @@
     "@daxfb/styles": "workspace:*",
     "@daxfb/gamedata-generated": "workspace:*",
     "@daxfb/shared": "workspace:*",
+    "@daxfb/ui-shared": "workspace:*",
     "tslib": "catalog:",
     "vue": "catalog:",
     "vue-tsc": "catalog:"

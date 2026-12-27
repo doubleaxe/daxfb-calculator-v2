@@ -1,8 +1,8 @@
 import './index.css';
 import '../generated/styled-system/styles.css';
 
-import { preInitApplication } from '@daxfb/core/ui/PreInitApplication.js';
 import MyPrimeVueTheme from '@daxfb/styles/primevue/my-theme-aura.js';
+import { preInitApplication } from '@daxfb/ui-shared/ui/PreInitApplication.js';
 import PrimeVue from 'primevue/config';
 import { createApp } from 'vue';
 

@@ -18,12 +18,17 @@
   },
   "exports": {
     "./stores/*.js": "./src/stores/*.ts",
+    "./types/*.js": "./src/types/*.ts",
     "./ui/*.vue": "./src/ui/*.vue",
+    "./ui/*.js": "./src/ui/*.ts",
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@daxfb/shared": "workspace:*",
     "@vueuse/core": "catalog:",
+    "i18next": "catalog:",
     "tslib": "catalog:",
+    "vite": "catalog:",
     "vue": "catalog:",
     "vue-tsc": "catalog:"
   },

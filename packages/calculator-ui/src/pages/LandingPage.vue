@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { GameIdParam, GameIds, setCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import { vstack } from '@daxfb/styles/patterns';
 import { prose } from '@daxfb/styles/recipes';
+import { GameIdParam, GameIds, setCurrentGameId } from '@daxfb/ui-shared/stores/GameIdStore.js';
 import Panel from 'primevue/panel';
 
 setCurrentGameId(undefined);

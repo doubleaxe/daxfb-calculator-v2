@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import 'vite/types/import-meta.js';
 
-import { GameIdParam, GameIds } from '@daxfb/shared/common-utils/UrlParams.js';
 import { css } from '@daxfb/styles/css';
+import { GameIdParam, GameIds } from '@daxfb/ui-shared/stores/GameIdStore.js';
 import InitApplication from '@daxfb/ui-shared/ui/InitApplication.vue';
 import ProgressSpinner from 'primevue/progressspinner';
 import { computed, defineAsyncComponent, onBeforeUnmount, onErrorCaptured, onMounted, ref } from 'vue';

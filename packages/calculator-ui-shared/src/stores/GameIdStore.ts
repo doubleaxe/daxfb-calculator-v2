@@ -1,4 +1,4 @@
-import type { Values } from '../types/UtilityTypes.js';
+import type { Values } from '@daxfb/shared/types/UtilityTypes.js';
 
 export const GameIdParam = 'gameId';
 export const GameSavedParam = 'gameSaved';

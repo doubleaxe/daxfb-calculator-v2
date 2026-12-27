@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import '@daxfb/core/types/ViteImport.js';
+import '@daxfb/ui-shared/types/ViteImport.js';
 
 import { useProvideGameDataBase } from '@daxfb/core/game/parser/index.js';
 import { loadGameAssets } from '@daxfb/core/utils/LoadGameAssets.js';

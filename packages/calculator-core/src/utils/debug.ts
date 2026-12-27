@@ -1,4 +1,4 @@
-import '#core/types/ViteImport.js';
+import '@daxfb/ui-shared/types/ViteImport.js';
 
 import type { Values } from '@daxfb/shared/types/UtilityTypes.js';
 

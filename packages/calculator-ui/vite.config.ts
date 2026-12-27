@@ -49,15 +49,22 @@ export default defineConfig({
             output: {
                 chunkFileNames: (chunkInfo) => {
                     const name = chunkInfo.facadeModuleId ?? '';
-                    const match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.+)\.json.*$/i.exec(name);
-                    const matchedName = match?.[1];
+                    let match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.+)\.json.*$/i.exec(name);
+                    let matchedName = match?.[1];
                     if (matchedName) {
                         return `games/${matchedName.replaceAll('\\', '/')}-[hash].js`;
                     }
+
+                    match = /calculator-ui-shared[\\/]src[\\/]locales[\\/](.+)\.json.*$/i.exec(name);
+                    matchedName = match?.[1];
+                    if (matchedName) {
+                        return `locales/${matchedName.replaceAll('\\', '/')}-[hash].js`;
+                    }
+
                     return 'assets/[name]-[hash].js';
                 },
                 assetFileNames: (assetInfo) => {
-                    const matchedName = assetInfo.originalFileNames
+                    let matchedName = assetInfo.originalFileNames
                         .map((name) => {
                             const match = /gamedata-generated[\\/]src[\\/]gamedata[\\/]games[\\/](.+)\.[^.]+$/i.exec(
                                 name
@@ -68,6 +75,17 @@ export default defineConfig({
                     if (matchedName) {
                         return `games/${matchedName.replaceAll('\\', '/')}-[hash][extname]`;
                     }
+
+                    matchedName = assetInfo.originalFileNames
+                        .map((name) => {
+                            const match = /calculator-ui-shared[\\/]src[\\/]locales[\\/](.+)\.[^.]+$/i.exec(name);
+                            return match?.[1];
+                        })
+                        .find((a) => a);
+                    if (matchedName) {
+                        return `locales/${matchedName.replaceAll('\\', '/')}-[hash][extname]`;
+                    }
+
                     return 'assets/[name]-[hash][extname]';
                 },
             },

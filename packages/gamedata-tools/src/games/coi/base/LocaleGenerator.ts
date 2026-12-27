@@ -7,7 +7,6 @@ import type { FileHandler } from '#tools-common/FileHandler.js';
 
 type LocaleMap = Map<string, { fallbackName: string; localeKey: string }>;
 
-
 const localeFileSchema = z.array(z.array(z.string()).min(2));
 
 const baseLocales: Record<string, string> = {

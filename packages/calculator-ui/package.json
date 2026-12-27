@@ -32,7 +32,6 @@
   },
   "imports": {},
   "dependencies": {
-    "@daxfb/core": "workspace:*",
     "@daxfb/games.coi": "workspace:*",
     "@daxfb/shared": "workspace:*",
     "@daxfb/styles": "workspace:*",

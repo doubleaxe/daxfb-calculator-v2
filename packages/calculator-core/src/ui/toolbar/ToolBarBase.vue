@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useHistoryManager } from '@daxfb/core/game/actions/index.js';
-import { GameIdParam, getCurrentGameId } from '@daxfb/shared/common-utils/UrlParams.js';
 import { css } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
 import { useDarkModeStore } from '@daxfb/ui-shared/stores/DarkModeStore.js';
+import { GameIdParam, getCurrentGameId } from '@daxfb/ui-shared/stores/GameIdStore.js';
 import {
     PhArrowSquareIn,
     PhArrowUUpLeft,

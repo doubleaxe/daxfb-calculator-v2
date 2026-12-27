@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { css } from '@daxfb/styles/css';
 import { hstack, vstack } from '@daxfb/styles/patterns';
+import type { MyImportMetaEnv } from '@daxfb/ui-shared/types/ViteImport.js';
 import Dialog from 'primevue/dialog';
 import { toRef } from 'vue';
 
 import { useGameDataBase } from '#core/game/parser/index.js';
 import { useToolbarBarStore } from '#core/stores/ToolbarBarStore.js';
 import { dialogClass } from '#core/styles/Dialog.js';
-import type { MyImportMetaEnv } from '#core/types/ViteImport.js';
 
 const gameData = useGameDataBase();
 const gameDescription = gameData.description;
