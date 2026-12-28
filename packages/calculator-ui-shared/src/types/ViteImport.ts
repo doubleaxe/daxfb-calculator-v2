@@ -1,4 +1,6 @@
-import 'vite/types/import-meta.js';
+// [commonjs--resolver] No known conditions for "./types/import-meta.js" specifier in "vite" package
+// import 'vite/types/import-meta.js';
+/// <reference types="vite/client" />
 
 export type MyImportMetaEnv = {
     readonly DEV?: boolean;

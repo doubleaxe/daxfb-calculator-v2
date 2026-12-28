@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import 'vite/types/import-meta.js';
-
 import { css } from '@daxfb/styles/css';
 import { GameIdParam, GameIds } from '@daxfb/ui-shared/stores/GameIdStore.js';
 import InitApplication from '@daxfb/ui-shared/ui/InitApplication.vue';
@@ -60,25 +58,25 @@ onErrorCaptured((err) => {
 </script>
 
 <template>
-    <InitApplication>
-        <div v-if="fatalError">Failed to load: {{ fatalError.message }}</div>
-        <Suspense v-else @resolve="hasLoaded = true">
+    <div v-if="fatalError">Failed to load: {{ fatalError.message }}</div>
+    <Suspense v-else @resolve="hasLoaded = true">
+        <InitApplication>
             <component :is="pageComponent" />
-            <template #fallback>
-                <div
-                    :class="
-                        css({
-                            width: 'full',
-                            height: 'full',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        })
-                    "
-                >
-                    <ProgressSpinner />
-                </div>
-            </template>
-        </Suspense>
-    </InitApplication>
+        </InitApplication>
+        <template #fallback>
+            <div
+                :class="
+                    css({
+                        width: 'full',
+                        height: 'full',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    })
+                "
+            >
+                <ProgressSpinner />
+            </div>
+        </template>
+    </Suspense>
 </template>

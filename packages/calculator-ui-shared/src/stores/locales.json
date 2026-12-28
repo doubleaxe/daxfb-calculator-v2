@@ -1,0 +1,9 @@
+{
+  "locales": [
+    {
+      "file": "en.json",
+      "locale": "en"
+    }
+  ],
+  "default": "en"
+}

@@ -35,8 +35,12 @@ export async function generateGameData() {
     await tagretDir.writeJson('image.json', images);
     const localeFiles: GameDataLocalesJson['locales'] = [];
     for (const [localeName, locale] of Object.entries(locales)) {
+        const _localeName = localeName.replaceAll('_', '-');
         const fileName = `${localeName}.json`;
-        localeFiles.push({ file: fileName, locale: localeName });
+        localeFiles.push({
+            file: fileName,
+            locale: Intl.getCanonicalLocales(_localeName)[0] ?? _localeName,
+        });
         await tagretDir.writeJson(`locales/${fileName}`, locale);
     }
     localeFiles.sort((a, b) => a.locale.localeCompare(b.locale));

@@ -10,9 +10,11 @@ export default defineConfig({
 
     designSystem: '@daxfb/styles',
     include: [
-        './node_modules/@daxfb/core/src/**/*.{ts,vue}',
-        './node_modules/@daxfb/games.coi/src/**/*.{ts,vue}',
-        './node_modules/@daxfb/ui-shared/src/**/*.{ts,vue}',
+        // we do not include 'core' as dependency but must generate styles
+        // hence we use relative module paths
+        '../calculator-core/src/**/*.{ts,vue}',
+        '../calculator-games/*/src/**/*.{ts,vue}',
+        '../calculator-ui-shared/src/**/*.{ts,vue}',
         './src/**/*.{ts,vue}',
     ],
 });
