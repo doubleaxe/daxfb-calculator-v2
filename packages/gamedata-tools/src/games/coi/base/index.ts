@@ -1,4 +1,5 @@
-import type { GameDataLocalesJson, GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
+import type { GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
+import type { LocalesJson } from '@daxfb/shared/types/locales.js';
 
 import { __gamedata, __root, __src, createFileHandler } from '#tools-common/FileHandler.js';
 import { createImageSourceDir, createImageStore } from '#tools-common/ImageStore.js';
@@ -33,7 +34,7 @@ export async function generateGameData() {
     gameData.images = undefined;
     await tagretDir.writeJson('game.json', gameData);
     await tagretDir.writeJson('image.json', images);
-    const localeFiles: GameDataLocalesJson['locales'] = [];
+    const localeFiles: LocalesJson['locales'] = [];
     for (const [localeName, locale] of Object.entries(locales)) {
         const _localeName = localeName.replaceAll('_', '-');
         const fileName = `${localeName}.json`;
@@ -44,7 +45,7 @@ export async function generateGameData() {
         await tagretDir.writeJson(`locales/${fileName}`, locale);
     }
     localeFiles.sort((a, b) => a.locale.localeCompare(b.locale));
-    const localesJson: GameDataLocalesJson = { locales: localeFiles, default: 'en' };
+    const localesJson: LocalesJson = { locales: localeFiles, default: 'en' };
     await tagretDir.writeJson('locales.json', localesJson);
 
     const { imageLight, imageDark } = await imageStore.composeImageAtlas();

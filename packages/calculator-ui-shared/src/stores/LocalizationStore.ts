@@ -1,11 +1,13 @@
+import type { LocaleJsonGlobImport, LocaleProvider, LocalesJson } from '@daxfb/shared/types/locales.js';
 import { createGlobalState } from '@vueuse/core';
+import type { i18n as i18nType } from 'i18next';
 import i18next from 'i18next';
 import { ref } from 'vue';
 
 import type { GameIdType } from './GameIdStore.js';
-import localesJson from './locales.json';
+import uiLocalesJson from './locales.json';
 
-const DEFAULT_LOCALE = localesJson.default;
+const DEFAULT_LOCALE = uiLocalesJson.default;
 const localeStorageKey = 'daxfb-locale';
 
 type UiLocale = {
@@ -30,13 +32,88 @@ function detectNavigatorLanguages() {
     return found;
 }
 
+function createLocaleSelector<T>(
+    i18n: i18nType,
+    namespace: string,
+    localesJson: LocalesJson,
+    localeProviders: LocaleJsonGlobImport,
+    translationsMapper: (obj: T) => Record<string, unknown>
+) {
+    function classifierSuffix(locale: string, classifier: string | undefined) {
+        return locale + (classifier ? `:${classifier}` : '');
+    }
+    const defaultLocale = localesJson.default;
+    const loadedLocales = new Map<
+        string,
+        { classifier: string | undefined; locale: string; translations: Record<string, unknown> }
+    >();
+    const supportedLocales = new Set<string>(localesJson.locales?.map((obj) => obj.locale) ?? []);
+    const localeProviderMap = new Map<string, LocaleProvider | undefined>(
+        localesJson.locales?.map(
+            (obj) => [classifierSuffix(obj.locale, obj.classifier), localeProviders[`./${obj.file}`]] as const
+        ) ?? []
+    );
+    let selectedLocale = localesJson.default;
+    // translation variant
+    let selectedClassifier: string | undefined;
+
+    async function selectLocale(locale: string, classifier?: string) {
+        let localeProvider = localeProviderMap.get(classifierSuffix(locale, classifier));
+        if (!localeProvider && classifier) {
+            classifier = undefined;
+            localeProvider = localeProviderMap.get(locale);
+        }
+        if (!localeProvider) {
+            locale = defaultLocale;
+            localeProvider = localeProviderMap.get(defaultLocale);
+        }
+        if (!localeProvider) {
+            // impossible or bad config (maybe in index but not in file, or vice versa)
+            return;
+        }
+
+        let loadedLocale = loadedLocales.get(classifierSuffix(locale, classifier));
+        if (!loadedLocale && localeProvider) {
+            const localeJsonUrl = await localeProvider();
+            const response = await fetch(localeJsonUrl);
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`);
+            }
+
+            const localeJson: T = (await response.json()) as T;
+            loadedLocale = { locale, classifier, translations: translationsMapper(localeJson) };
+            loadedLocales.set(classifierSuffix(locale, classifier), loadedLocale);
+        }
+        if (!loadedLocale) {
+            return;
+        }
+        i18n.addResourceBundle(locale, namespace, loadedLocale.translations);
+        selectedLocale = locale;
+        selectedClassifier = classifier;
+    }
+
+    function clear() {
+        for (const locale of loadedLocales.values()) {
+            i18n.removeResourceBundle(locale.locale, namespace);
+        }
+        loadedLocales.clear();
+    }
+
+    return {
+        selectLocale,
+        clear,
+        selectedLocale: () => selectedLocale,
+        selectedClassifier: () => selectedClassifier,
+        isLocaleSupported: (locale: string) => supportedLocales.has(locale),
+    };
+}
+
+type LocaleSelector = ReturnType<typeof createLocaleSelector>;
+
 function createLocalization() {
     const i18n = i18next.createInstance();
-    const loadedUiLocales = new Set<string>();
-    const supportedUiLocales = new Map<string, string>(
-        localesJson.locales?.map((obj) => [obj.locale, `./${obj.file}`]) ?? []
-    );
-    let uiLocaleProviders: Record<string, () => Promise<UiLocale>> = {};
+    let uiLocaleSelector: LocaleSelector | undefined;
+
     const currentGame = ref<GameIdType | undefined>();
     const loadedGameLocales = new Set<string>();
     const currentLocale = ref(DEFAULT_LOCALE);
@@ -56,14 +133,20 @@ function createLocalization() {
                 escapeValue: false,
             },
         });
-        const localesJsonGlobImport = await Promise.resolve(
+        const localeJsonGlobImport = await Promise.resolve(
             import.meta.glob('./*.json', {
                 base: '../locales',
                 query: '?url',
                 import: 'default',
             })
-        ).then((i: unknown) => i as Record<string, () => Promise<UiLocale>>);
-        uiLocaleProviders = localesJsonGlobImport;
+        ).then((i: unknown) => i as LocaleJsonGlobImport);
+        uiLocaleSelector = createLocaleSelector<UiLocale>(
+            i18n,
+            'ui',
+            uiLocalesJson,
+            localeJsonGlobImport,
+            (obj) => obj
+        );
         await selectInitialLocale();
     }
 
@@ -71,7 +154,7 @@ function createLocalization() {
         let locale = localStorage.getItem(localeStorageKey) ?? undefined;
         if (!locale) {
             const navigatorLocales = detectNavigatorLanguages();
-            locale = navigatorLocales.find((l) => supportedUiLocales.has(l));
+            locale = navigatorLocales.find((l) => uiLocaleSelector?.isLocaleSupported(l));
         }
         locale ??= DEFAULT_LOCALE;
         await selectLocale(locale);
@@ -79,11 +162,7 @@ function createLocalization() {
 
     async function selectLocale(locale: string) {
         currentLocale.value = locale;
-        const uiLocaleProvider = uiLocaleProviders[supportedUiLocales.get(locale) ?? ''];
-        if (!loadedUiLocales.has(locale) && uiLocaleProvider) {
-            const localeJson = await uiLocaleProvider();
-            i18n.addResourceBundle(locale, 'ui', localeJson);
-        }
+        await uiLocaleSelector?.selectLocale(locale);
     }
 
     return {
