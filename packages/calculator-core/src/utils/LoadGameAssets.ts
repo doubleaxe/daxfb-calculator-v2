@@ -1,5 +1,7 @@
-import type { GameDataBaseJson, GameItemImagesJson, GameItemLocaleJson } from '@daxfb/shared/types/gamedata/common.js';
+import type { GameDataBaseJson, GameItemImagesJson } from '@daxfb/shared/types/gamedata/common.js';
 import type { LocalesJson } from '@daxfb/shared/types/locales.js';
+import { getCurrentGameId } from '@daxfb/ui-shared/stores/GameIdStore.js';
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
 
 type GameAssetsImport = {
     gameJsonImport: Promise<unknown>;
@@ -16,7 +18,7 @@ export async function loadGameAssets<T extends GameDataBaseJson = GameDataBaseJs
         (i: unknown) => (i as { default: LocalesJson }).default
     );
     const localesJsonGlobImport = Promise.resolve(assets.localesJsonGlobImport).then(
-        (i: unknown) => i as Record<string, () => Promise<GameItemLocaleJson>>
+        (i: unknown) => i as Record<string, () => Promise<string>>
     );
 
     const [gameJson, imageJson, localesJson, localesJsonGlob] = await Promise.all([
@@ -27,6 +29,9 @@ export async function loadGameAssets<T extends GameDataBaseJson = GameDataBaseJs
     ]);
 
     gameJson.images = imageJson.images;
+
+    const { initGameLocales } = getLocalization();
+    await initGameLocales(getCurrentGameId(), localesJson, localesJsonGlob);
 
     return {
         gameJson,
