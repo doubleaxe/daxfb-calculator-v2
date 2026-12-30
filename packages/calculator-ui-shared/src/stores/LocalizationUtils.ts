@@ -1,0 +1,86 @@
+import type { GameIdType } from './GameIdStore.js';
+
+export type SupportedLocale = {
+    classifier: string | undefined;
+    locale: string;
+};
+
+export type SupportedLocaleWithKey = {
+    key: string;
+} & SupportedLocale;
+
+export type SupportedLocales<T extends SupportedLocaleWithKey> = Map<string, T>;
+export type SupportedLocalesReadonly<T extends SupportedLocaleWithKey> = ReadonlyMap<string, T>;
+
+export type SavedLocale = Partial<SupportedLocale>;
+export type SavedLocales = {
+    games?: Partial<Record<GameIdType, SavedLocale>>;
+    last?: SavedLocale;
+};
+
+export function classifierKey(locale: string, classifier: string | undefined) {
+    return locale + (classifier ? `:${classifier}` : '');
+}
+
+export function detectNavigatorLanguages() {
+    const found = [];
+    if (typeof navigator !== 'undefined') {
+        const { languages, language } = navigator;
+        if (languages) {
+            for (const lng of Array.from(languages)) {
+                found.push(lng);
+            }
+        }
+        if (language) {
+            found.push(language);
+        }
+    }
+    return found;
+}
+
+export function toAllSupportedLocales<T extends SupportedLocaleWithKey>(
+    supportedClassifiers: SupportedLocales<T>
+): SupportedLocales<T> {
+    return new Map(
+        [...supportedClassifiers.values()]
+            .map((val) => {
+                const possibleLocales: [string, T][] = [[val.key, val]];
+                if (val.classifier) possibleLocales.push([val.locale, val]);
+                return possibleLocales;
+            })
+            .flat()
+    );
+}
+
+export function chooseLocale<T extends SupportedLocaleWithKey>(
+    preferedLocales: (SavedLocale | undefined)[],
+    supportedLocales: SupportedLocales<T> | SupportedLocalesReadonly<T>
+) {
+    let found: T | undefined;
+    for (const preferredLocale of preferedLocales) {
+        let locale = preferredLocale?.locale;
+        const classifier = preferredLocale?.classifier;
+        if (!locale) continue;
+        try {
+            // remove insignificant parts if any
+            const localeObj = new Intl.Locale(locale);
+            locale = localeObj.baseName;
+        } catch {
+            /**/
+        }
+        while (locale) {
+            if (classifier) {
+                const key = classifierKey(locale, classifier);
+                found = supportedLocales.get(key);
+                if (found) return found;
+            }
+
+            found = supportedLocales.get(locale);
+            if (found) return found;
+
+            locale = locale.replace(/-[^-]+$/, '');
+        }
+    }
+
+    return undefined;
+}

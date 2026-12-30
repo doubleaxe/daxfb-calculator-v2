@@ -90,6 +90,5 @@ export type GameDataBaseJson<
     description: D;
     images?: GameItemImagesJson['images'];
     items: I[];
-    locale?: GameItemLocaleJson;
     recipes: R[];
 };

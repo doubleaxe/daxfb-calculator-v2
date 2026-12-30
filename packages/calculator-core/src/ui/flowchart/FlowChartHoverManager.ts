@@ -1,3 +1,5 @@
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
+
 import { type FlowChartModelBase, useFlowChartEvents } from '#core/game/model/index.js';
 import { useGameDataBase } from '#core/game/parser/index.js';
 import { useStatusBarStore } from '#core/stores/StatusBarStore.js';
@@ -17,7 +19,8 @@ export default function useFlowChartHoverManager(flowChartModel: FlowChartModelB
     }
 
     function onPointerOver(evt: PointerEvent) {
-        statusBarStore.setHoveredItem(factoryFromEvent(evt.target)?.label);
+        const { gameTranslation } = getLocalization();
+        statusBarStore.setHoveredItem(gameTranslation(factoryFromEvent(evt.target)?.key));
     }
 
     useFlowChartEvents(() => [flowChartModel.events.on('panePointerLeave', onPointerLeave)]);

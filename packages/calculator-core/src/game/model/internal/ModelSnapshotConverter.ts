@@ -25,7 +25,7 @@ type ConvertedRecipe = {
 
 type SerializedFactoryEntry = {
     factory: FactorySnapshotBase;
-    label: string;
+    name: string;
     recipe: ConvertedRecipe;
 };
 
@@ -225,7 +225,7 @@ export class ModelSnapshotFromSerializedCompactFormBase {
             recipe: recipe.recipe,
             weight: factory.w,
         });
-        return { factory: factorySnapshot, label: item.label, recipe };
+        return { factory: factorySnapshot, name: item.name, recipe };
     }
 
     protected recipeFromSerializedCompactForm(
@@ -240,7 +240,7 @@ export class ModelSnapshotFromSerializedCompactFormBase {
         const item = this.gameData.getGameItem(itemKey);
         const recipe = this.gameData.getItemRecipeDictionary(item).recipesMap.get(factory.r);
         if (!recipe) {
-            errorCollector.collectError(`Cannot select recipe ${factory.r} for item ${item?.label ?? itemKey}`);
+            errorCollector.collectError(`Cannot select recipe ${factory.r} for item ${item?.name ?? itemKey}`);
             return empty;
         }
 
@@ -316,7 +316,7 @@ export class ModelSnapshotFromSerializedCompactFormBase {
             outputIoPort.snapshot.links.push(loadedLink);
             return loadedLink;
         }
-        errorCollector.collectError(`Cannot load link "${outputEntry.label}" => "${inputEntry.label}"`);
+        errorCollector.collectError(`Cannot load link "${outputEntry.name}" => "${inputEntry.name}"`);
         return undefined;
     }
 

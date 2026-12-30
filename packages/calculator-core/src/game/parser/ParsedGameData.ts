@@ -17,7 +17,6 @@ import { isAbstractClassItem } from './GameDataUtils.js';
 
 export type CreateGameItem<ITMJ extends GameItemBaseJson, ITM extends GameItemBase> = (
     _item: ITMJ,
-    _locale: GameItemLocale,
     order: number
 ) => ITM;
 export abstract class GameItemBaseImpl implements GameItemBaseJson {
@@ -32,20 +31,14 @@ export abstract class GameItemBaseImpl implements GameItemBaseJson {
     tier?: number;
     type: number;
 
-    label: string;
-    lowerLabel: string;
     order: number;
     recipeDictionary?: GameRecipeDictionaryBase;
 
-    constructor(_item: GameItemBaseJson, _locale: GameItemLocale, order: number) {
+    constructor(_item: GameItemBaseJson, order: number) {
         Object.assign(this, _item);
 
         this.flags = _item.flags ?? GameItemFlagsBase.None;
         this.type = _item.type ?? GameItemTypeBase.Unknown;
-
-        const label = _locale.get(_item.key) ?? _item.name;
-        this.label = label;
-        this.lowerLabel = label.toLowerCase();
         this.order = order;
     }
 
@@ -228,8 +221,6 @@ export abstract class GameRecipeDictionaryBaseImpl implements GameRecipeDictiona
 }
 export type GameRecipeDictionaryBase = ReadonlyInterfaceOf<GameRecipeDictionaryBaseImpl>;
 
-export type GameItemLocale = ReadonlyMap<string, string>;
-
 export abstract class ParsedGameDataBaseImpl<
     DESCJ extends GameDescriptionBaseJson,
     RECJ extends GameRecipeDictionaryBaseJson,
@@ -253,10 +244,9 @@ export abstract class ParsedGameDataBaseImpl<
         const parsedRecipes = new Map<string, REC>();
 
         const imageMap = new Map(Object.entries(gameData.images ?? {}));
-        const localeMap: GameItemLocale = new Map<string, string>(gameData.locale ?? []);
         gameData.items.forEach((value, index) => {
             value.image ??= imageMap.get(value.key);
-            const item = createGameItem(value, localeMap, index);
+            const item = createGameItem(value, index);
             parsedItems.set(value.key, item);
         });
 

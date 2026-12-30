@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { hstack } from '@daxfb/styles/patterns';
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
 import { DragOverlay, useDragDropMonitor } from '@dnd-kit/vue';
 import Divider from 'primevue/divider';
 import { shallowRef } from 'vue';
@@ -17,6 +18,7 @@ const gameData = useGameDataBase();
 const filterStore = useFilterStoreBase();
 const factoryPaletteState = useFactoryPaletteState();
 const statusBarStore = useStatusBarStore();
+const { gameTranslation } = getLocalization();
 
 const dragItem = shallowRef<GameItemBase | undefined>(undefined);
 
@@ -27,7 +29,7 @@ useDragDropMonitor({
             dragItem.value = draggedFactory;
             factoryPaletteState.setSelectedFactory(undefined);
             statusBarStore.setHoveredItem(undefined);
-            statusBarStore.setSelectedItem(draggedFactory?.label);
+            statusBarStore.setSelectedItem(gameTranslation(draggedFactory?.key ?? ''));
         }
     },
     onDragEnd() {
@@ -50,11 +52,11 @@ function handleItemClick(factory: GameItemBase | undefined) {
     }
     const selectedFactory = factoryPaletteState.selectedFactory === factory ? undefined : factory;
     factoryPaletteState.setSelectedFactory(selectedFactory);
-    statusBarStore.setSelectedItem(selectedFactory?.label);
+    statusBarStore.setSelectedItem(gameTranslation(selectedFactory?.key));
 }
 
 function handleItemHover(evt: PointerEvent) {
-    statusBarStore.setHoveredItem(factoryFromEvent(evt.target)?.label);
+    statusBarStore.setHoveredItem(gameTranslation(factoryFromEvent(evt.target)?.key));
 }
 
 function handleItemLeave() {

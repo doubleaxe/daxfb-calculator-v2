@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { css, cva } from '@daxfb/styles/css';
 import { hstack, vstack } from '@daxfb/styles/patterns';
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
 import { computed } from 'vue';
 
 import type { SummaryItem as SummaryItemModel } from '#core/game/model/summary.js';
@@ -20,6 +21,7 @@ const {
 }>();
 
 const filter = useFilterStoreBase();
+const { gameTranslation } = getLocalization();
 
 const isFiltered = computed(() => filter.key === item.item.key);
 const totalCount = computed(() => {
@@ -85,7 +87,7 @@ function filterForSummary() {
         <button
             type="button"
             :class="iconButtonCva({ selected: isFiltered ? 'yes' : 'no' })"
-            :aria-label="item.item.label"
+            :aria-label="gameTranslation(item.item.key)"
             :aria-pressed="isFiltered"
             @click.stop="filterForSummary()"
         >
@@ -98,7 +100,7 @@ function filterForSummary() {
             {{ totalCount }}
         </div>
         <span v-else :class="css({ fontSize: 'sm', lineHeight: 'tight', minWidth: '0', whiteSpace: 'normal' })">
-            {{ totalCount }} {{ item.item.label }}
+            {{ totalCount }} {{ gameTranslation(item.item.key) }}
         </span>
     </div>
 </template>

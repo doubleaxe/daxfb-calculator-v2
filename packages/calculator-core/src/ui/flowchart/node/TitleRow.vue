@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { css, cx } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
 
 import type { FactoryNodeProps } from '#core/types/flowchart/node/types.js';
 import { NodeDragHandleClass } from '#core/types/flowchart/node/types.js';
@@ -8,6 +9,7 @@ import { NodeDragHandleClass } from '#core/types/flowchart/node/types.js';
 import FactoryMainMenu from './FactoryMainMenu.vue';
 
 const { data, dragging } = defineProps<{ dragging?: boolean } & FactoryNodeProps>();
+const { gameTranslation } = getLocalization();
 </script>
 
 <template>
@@ -61,7 +63,7 @@ const { data, dragging } = defineProps<{ dragging?: boolean } & FactoryNodeProps
             data-hoverable
             :data-item="data.key"
         >
-            {{ data.label }}
+            {{ gameTranslation(data.key) }}
         </div>
         <div :class="css({ flex: 'none', whiteSpace: 'nowrap' })">
             <FactoryMainMenu :data="data" />

@@ -19,9 +19,6 @@ export class ItemModelBaseImpl {
     get name() {
         return this.__item?.name;
     }
-    get label() {
-        return this.__item?.label;
-    }
     get image() {
         return this.__item?.image;
     }

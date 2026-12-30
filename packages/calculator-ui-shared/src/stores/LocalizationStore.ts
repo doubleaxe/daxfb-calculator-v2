@@ -1,3 +1,4 @@
+import { freezeMap } from '@daxfb/shared/common-utils/CollectionUtils.js';
 import type { GameItemLocaleJson } from '@daxfb/shared/types/gamedata/common.js';
 import type { LocaleJsonGlobImport, LocaleProvider, LocalesJson } from '@daxfb/shared/types/locales.js';
 import { createGlobalState } from '@vueuse/core';
@@ -7,6 +8,8 @@ import { computed, ref } from 'vue';
 
 import type { GameIdType } from './GameIdStore.js';
 import uiLocalesJson from './locales.json';
+import type { SavedLocale, SavedLocales, SupportedLocaleWithKey } from './LocalizationUtils.js';
+import { chooseLocale, classifierKey, detectNavigatorLanguages, toAllSupportedLocales } from './LocalizationUtils.js';
 
 const DEFAULT_LOCALE = uiLocalesJson.default;
 const localeStorageKey = 'daxfb-locale';
@@ -17,92 +20,54 @@ type UiLocale = {
     ui: Record<string, string>;
 };
 
-type SupportedLocale = {
-    classifier: string | undefined;
-    locale: string;
-};
+type LoadedLocale<T> = { translations: T } & SupportedLocaleWithKey;
 
-type SupportedLocaleWithKey = {
-    key: string;
-} & SupportedLocale;
-
-type SavedLocale = Partial<SupportedLocale>;
-type SavedLocales = {
-    games?: Partial<Record<GameIdType, SavedLocale>>;
-    last?: SavedLocale;
-};
-
-function classifierKey(locale: string, classifier: string | undefined) {
-    return locale + (classifier ? `:${classifier}` : '');
-}
-
-function detectNavigatorLanguages() {
-    const found = [];
-    if (typeof navigator !== 'undefined') {
-        const { languages, language } = navigator;
-        if (languages) {
-            for (const lng of Array.from(languages)) {
-                found.push(lng);
-            }
-        }
-        if (language) {
-            found.push(language);
-        }
-    }
-    return found;
-}
-
-function createLocaleSelector<T>(
-    i18n: i18nType,
+function createBaseLocaleSelector<T>(
     namespace: string,
     localesJson: LocalesJson,
     localeProviders: LocaleJsonGlobImport,
-    translationsMapper: (obj: T) => Record<string, unknown>
+    _selectLocale: (loadedLocale: LoadedLocale<T>) => Promise<void> | void
 ) {
+    type SupportedLocaleWithProvider = { provider: LocaleProvider | undefined } & SupportedLocaleWithKey;
+
     const defaultLocale = localesJson.default;
-    const loadedLocales = new Map<string, { translations: Record<string, unknown> } & SupportedLocaleWithKey>();
-    const supportedLocales = new Set<string>(localesJson.locales?.map((obj) => obj.locale) ?? []);
-    const supportedClassifiers = new Map<string, SupportedLocaleWithKey>(
+    const loadedLocales = new Map<string, LoadedLocale<T>>();
+    const localeProviderMap = new Map<string, SupportedLocaleWithProvider>(
         localesJson.locales?.map((obj) => {
             const key = classifierKey(obj.locale, obj.classifier);
-            return [
+            const value: SupportedLocaleWithProvider = {
+                locale: obj.locale,
+                classifier: obj.classifier,
                 key,
-                {
-                    locale: obj.locale,
-                    classifier: obj.classifier,
-                    key,
-                },
-            ];
-        })
+                provider: localeProviders[`./${obj.file}`],
+            };
+            return [key, value];
+        }) ?? []
     );
-    const localeProviderMap = new Map<string, LocaleProvider | undefined>(
-        localesJson.locales?.map(
-            (obj) => [classifierKey(obj.locale, obj.classifier), localeProviders[`./${obj.file}`]] as const
-        ) ?? []
+    const supportedClassifiers = freezeMap(
+        new Map<string, SupportedLocaleWithKey>(
+            [...localeProviderMap.values()].map((val) => [
+                val.key,
+                { locale: val.locale, classifier: val.classifier, key: val.key },
+            ])
+        )
     );
+    const supportedLocales = freezeMap(toAllSupportedLocales(localeProviderMap));
+
     let selectedLocale = localesJson.default;
     // translation variant
     let selectedClassifier: string | undefined;
 
     async function selectLocale(locale: string, classifier?: string) {
-        let localeProvider = localeProviderMap.get(classifierKey(locale, classifier));
-        if (!localeProvider && classifier) {
-            classifier = undefined;
-            localeProvider = localeProviderMap.get(locale);
-        }
-        if (!localeProvider) {
-            locale = defaultLocale;
-            classifier = undefined;
-            localeProvider = localeProviderMap.get(defaultLocale);
-        }
-        if (!localeProvider) {
+        const localeProvider = chooseLocale([{ locale, classifier }, { locale: defaultLocale }], supportedLocales);
+        if (!localeProvider?.provider) {
             // impossible or bad config (maybe in index but not in file, or vice versa)
             return;
         }
 
-        let loadedLocale = loadedLocales.get(classifierKey(locale, classifier));
-        if (!loadedLocale && localeProvider) {
-            const localeJsonUrl = await localeProvider();
+        let loadedLocale = loadedLocales.get(localeProvider.key);
+        if (!loadedLocale) {
+            const localeJsonUrl = await localeProvider.provider();
             const response = await fetch(localeJsonUrl);
             if (!response.ok) {
                 throw new Error(`HTTP error: ${response.status}`);
@@ -110,47 +75,112 @@ function createLocaleSelector<T>(
 
             const localeJson: T = (await response.json()) as T;
             const key = classifierKey(locale, classifier);
-            loadedLocale = { locale, classifier, translations: translationsMapper(localeJson), key };
+            loadedLocale = {
+                locale: localeProvider.locale,
+                classifier: localeProvider.classifier,
+                key: localeProvider.key,
+                translations: localeJson,
+            };
             loadedLocales.set(key, loadedLocale);
         }
         if (!loadedLocale) {
             return;
         }
-        i18n.addResourceBundle(locale, namespace, loadedLocale.translations);
-        selectedLocale = locale;
-        selectedClassifier = classifier;
-    }
-
-    function clear() {
-        for (const locale of loadedLocales.values()) {
-            i18n.removeResourceBundle(locale.locale, namespace);
-        }
-        loadedLocales.clear();
+        selectedLocale = loadedLocale.locale;
+        selectedClassifier = loadedLocale.classifier;
+        await _selectLocale(loadedLocale);
     }
 
     return {
         namespace,
         selectLocale,
-        clear,
+        loadedLocales,
         selectedLocale: () => selectedLocale,
         selectedClassifier: () => selectedClassifier,
         supportedLocales,
         supportedClassifiers,
+        defaultLocale,
     };
 }
 
-type LocaleSelector = ReturnType<typeof createLocaleSelector>;
+function createUiLocaleSelector(
+    i18n: i18nType,
+    namespace: string,
+    localesJson: LocalesJson,
+    localeProviders: LocaleJsonGlobImport
+) {
+    const base = createBaseLocaleSelector<UiLocale>(namespace, localesJson, localeProviders, (loadedLocale) => {
+        i18n.addResourceBundle(loadedLocale.locale, namespace, loadedLocale.translations);
+    });
+
+    function clear() {
+        for (const locale of base.loadedLocales.values()) {
+            i18n.removeResourceBundle(locale.locale, namespace);
+        }
+        base.loadedLocales.clear();
+    }
+
+    return {
+        namespace,
+        selectLocale: base.selectLocale,
+        clear,
+        selectedLocale: base.selectedLocale,
+        selectedClassifier: base.selectedClassifier,
+        supportedClassifiers: base.supportedClassifiers,
+        defaultLocale: base.defaultLocale,
+    };
+}
+
+type UiLocaleSelector = ReturnType<typeof createUiLocaleSelector>;
+
+function createGameLocaleSelector(namespace: string, localesJson: LocalesJson, localeProviders: LocaleJsonGlobImport) {
+    type TranslatedString = { label: string; lowerLabel: string };
+    let gameTranslations = freezeMap(new Map<string, TranslatedString>());
+
+    const base = createBaseLocaleSelector<GameItemLocaleJson>(
+        namespace,
+        localesJson,
+        localeProviders,
+        (loadedLocale) => {
+            gameTranslations = freezeMap(
+                new Map<string, TranslatedString>(
+                    loadedLocale.translations.map(([k, v]) => [k, { label: v, lowerLabel: v.toLocaleLowerCase() }])
+                )
+            );
+        }
+    );
+
+    function clear() {
+        gameTranslations = freezeMap(new Map<string, TranslatedString>());
+        base.loadedLocales.clear();
+    }
+
+    return {
+        namespace,
+        selectLocale: base.selectLocale,
+        clear,
+        gameTranslations: () => gameTranslations,
+        selectedLocale: base.selectedLocale,
+        selectedClassifier: base.selectedClassifier,
+        supportedClassifiers: base.supportedClassifiers,
+        defaultLocale: base.defaultLocale,
+    };
+}
+
+type GameLocaleSelector = ReturnType<typeof createGameLocaleSelector>;
 
 function createLocalization() {
     const i18n = i18next.createInstance();
-    let uiLocaleSelector: LocaleSelector | undefined;
-    let gameLocaleSelector: LocaleSelector | undefined;
+    let uiLocaleSelector: UiLocaleSelector | undefined;
+    let gameLocaleSelector: GameLocaleSelector | undefined;
     let savedLocales: SavedLocales | undefined;
 
-    const selectedLocale = ref('');
-    const selectedClassifier = ref<string | undefined>();
-    const supportedLocales = ref(new Set<string>());
-    const supportedClassifiers = ref(new Map<string, SupportedLocaleWithKey>());
+    const selectedLocale = ref<SupportedLocaleWithKey>({
+        locale: '',
+        key: '',
+        classifier: undefined,
+    });
+    const supportedClassifiers = ref(freezeMap(new Map<string, SupportedLocaleWithKey>()));
     const selectedGame = ref<GameIdType | undefined>();
     const busy = ref(false);
 
@@ -184,13 +214,7 @@ function createLocalization() {
                 import: 'default',
             })
         ).then((i: unknown) => i as LocaleJsonGlobImport);
-        uiLocaleSelector = createLocaleSelector<UiLocale>(
-            i18n,
-            'ui',
-            uiLocalesJson,
-            localeJsonGlobImport,
-            (obj) => obj
-        );
+        uiLocaleSelector = createUiLocaleSelector(i18n, 'ui', uiLocalesJson, localeJsonGlobImport);
         window.addEventListener(
             'storage',
             (storageEvent) => {
@@ -203,9 +227,8 @@ function createLocalization() {
         );
 
         savedLocales = readLocalStorageSavedLocales();
-        supportedLocales.value = new Set(uiLocaleSelector.supportedLocales);
-        supportedClassifiers.value = new Map(uiLocaleSelector.supportedClassifiers);
-        await selectInitialLocale();
+        supportedClassifiers.value = freezeMap(new Map(uiLocaleSelector.supportedClassifiers));
+        await _selectInitialLocale();
     }
 
     function readLocalStorageSavedLocales(savedLocalesJson?: null | string) {
@@ -224,61 +247,46 @@ function createLocalization() {
         localStorage.setItem(localeStorageKey, JSON.stringify(_savedLocales));
     }
 
-    async function selectInitialLocale() {
+    async function _selectInitialLocale() {
         const _selectedGame = selectedGame.value;
-        const _supportedLocales = supportedLocales.value;
-        let _savedLocale = savedLocales?.last;
-        if (_selectedGame && savedLocales?.games?.[_selectedGame]) {
-            _savedLocale = savedLocales.games[_selectedGame];
-        }
+        const preferredLocales: (SavedLocale | undefined)[] = [
+            ...(_selectedGame ? [savedLocales?.games?.[_selectedGame]] : []),
+            savedLocales?.last,
+            ...detectNavigatorLanguages().map((locale) => ({ locale })),
+            { locale: gameLocaleSelector?.defaultLocale },
+            { locale: DEFAULT_LOCALE },
+        ];
+        const _selectedLocale = chooseLocale(preferredLocales, supportedClassifiers.value);
+        if (!_selectedLocale) return;
 
-        let locale = _savedLocale?.locale;
-        let classifier = _savedLocale?.classifier;
-
-        if (locale && !_supportedLocales.has(locale)) {
-            locale = undefined;
-            classifier = undefined;
-        }
-        if (!locale) {
-            const navigatorLocales = detectNavigatorLanguages();
-            locale = navigatorLocales.find((l) => _supportedLocales.has(l));
-            classifier = undefined;
-        }
-
-        await _selectLocale(locale, classifier, true);
+        await _selectLocale(_selectedLocale, true);
     }
 
     async function selectLocale(locale: string | undefined, classifier?: string) {
         busy.value = true;
         try {
-            await _selectLocale(locale, classifier, false);
+            const preferredLocales: (SavedLocale | undefined)[] = [
+                { locale, classifier },
+                { locale: gameLocaleSelector?.defaultLocale },
+                { locale: DEFAULT_LOCALE },
+            ];
+            const _selectedLocale = chooseLocale(preferredLocales, supportedClassifiers.value);
+            if (!_selectedLocale) return;
+
+            await _selectLocale(_selectedLocale, false);
         } finally {
             busy.value = false;
         }
     }
 
-    async function _selectLocale(locale: string | undefined, classifier: string | undefined, force: boolean) {
+    async function _selectLocale(_selectedLocale: SupportedLocaleWithKey, force: boolean) {
+        if (!force && selectedLocale.value.key === _selectedLocale.key) return;
+
         const _selectedGame = selectedGame.value;
-        const _supportedLocales = supportedLocales.value;
-        const _supportedClassifiers = supportedClassifiers.value;
-        if (locale && !_supportedLocales.has(locale)) {
-            locale = undefined;
-            classifier = undefined;
-        }
-        if (locale && classifier && !_supportedClassifiers.has(classifierKey(locale, classifier))) {
-            classifier = undefined;
-        }
-        if (!locale) {
-            locale = DEFAULT_LOCALE;
-            classifier = undefined;
-        }
-
-        if (!force && selectedLocale.value === locale && selectedClassifier.value === classifier) return;
-
+        const { locale, classifier } = _selectedLocale;
         await uiLocaleSelector?.selectLocale(locale, classifier);
         await gameLocaleSelector?.selectLocale(locale, classifier);
-        selectedLocale.value = locale;
-        selectedClassifier.value = classifier;
+        selectedLocale.value = _selectedLocale;
 
         const _savedLocale: SavedLocale = { locale, classifier };
         const _savedLocales: SavedLocales = {
@@ -314,23 +322,13 @@ function createLocalization() {
             gameLocaleSelector.clear();
             gameLocaleSelector = undefined;
         }
-        gameLocaleSelector = createLocaleSelector<GameItemLocaleJson>(
-            i18n,
-            `game:${gameId}`,
-            localesJson,
-            localeJsonGlobImport,
-            (array) => Object.fromEntries(array)
-        );
+        gameLocaleSelector = createGameLocaleSelector(`game:${gameId}`, localesJson, localeJsonGlobImport);
         selectedGame.value = gameId;
-        supportedLocales.value = new Set([
-            ...gameLocaleSelector.supportedLocales,
-            ...(uiLocaleSelector?.supportedLocales ?? []),
-        ]);
         supportedClassifiers.value = new Map([
             ...gameLocaleSelector.supportedClassifiers,
             ...(uiLocaleSelector?.supportedClassifiers ?? []),
         ]);
-        await selectInitialLocale();
+        await _selectInitialLocale();
     }
 
     type TOptionsType = Exclude<Parameters<i18nType['t']>[1], string>;
@@ -339,7 +337,6 @@ function createLocalization() {
         return computed(() => {
             // make linter happy
             (() => selectedLocale.value)();
-            (() => selectedClassifier.value)();
 
             const str = i18n.t(key, {
                 ...(options ?? {}),
@@ -350,18 +347,12 @@ function createLocalization() {
         });
     }
 
-    const tGame = computed(() => {
+    const gameTranslations = computed(() => {
         // make linter happy
         (() => selectedLocale.value)();
-        (() => selectedClassifier.value)();
         (() => selectedGame.value)();
 
-        return (key: string, options?: TOptionsType) =>
-            i18next.t(key, {
-                ...(options ?? {}),
-                lng: gameLocaleSelector?.selectedLocale,
-                ns: gameLocaleSelector?.namespace,
-            });
+        return gameLocaleSelector?.gameTranslations();
     });
 
     return {
@@ -369,9 +360,16 @@ function createLocalization() {
         initGameLocales,
         selectLocale,
         busy,
-        supportedClassifiers: computed(() => [...supportedClassifiers.value.values()]),
+        supportedClassifiers: computed(() =>
+            [...supportedClassifiers.value.values()].sort((a, b) => a.key.localeCompare(b.key))
+        ),
         t: tUI,
-        tGame: (key: string, options?: TOptionsType) => tGame.value(key, options),
+        gameTranslation: (key: string | undefined, lower?: boolean) => {
+            if (!key) return '';
+            const map = gameTranslations.value;
+            const val = map?.get(key);
+            return (lower ? val?.lowerLabel : val?.label) ?? '';
+        },
     };
 }
 

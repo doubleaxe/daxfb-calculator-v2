@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { css } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
 import { useDebounceFn } from '@vueuse/core';
 import AutoComplete, {
     type AutoCompleteCompleteEvent,
@@ -23,6 +24,7 @@ const ITEMS_PER_PAGE = 10;
 const gameData = useGameDataBase();
 const filter = useFilterStoreBase();
 const factoryPaletteState = useFactoryPaletteState();
+const { gameTranslation } = getLocalization();
 
 const search = ref('');
 const filteredItems = ref<GameItemBase[]>([]);
@@ -45,9 +47,10 @@ function updateFilteredItems() {
             .split(/\s+/)
             .map((s) => s.trim());
 
-        _filteredItems = _allItems.filter((item) =>
-            searchTerms.every((term) => !term || item.lowerLabel.includes(term))
-        );
+        _filteredItems = _allItems.filter((item) => {
+            const lowerLabel = gameTranslation(item.key, true);
+            return searchTerms.every((term) => !term || lowerLabel.includes(term));
+        });
     }
 
     filteredItems.value = _filteredItems;
@@ -134,7 +137,7 @@ function handlePageChange(evt: PageState) {
             <template #option="slotProps">
                 <div :class="hstack({ gap: '1' })">
                     <GameIcon :image="toGameItem(slotProps).image" />
-                    <span>{{ toGameItem(slotProps).label }}</span>
+                    <span>{{ gameTranslation(toGameItem(slotProps).key) }}</span>
                 </div>
             </template>
             <template #empty>

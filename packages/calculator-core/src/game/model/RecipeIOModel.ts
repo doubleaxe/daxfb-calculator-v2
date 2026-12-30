@@ -53,9 +53,6 @@ export abstract class RecipeIOModelBaseImpl extends ItemModelBaseImpl {
     override get key() {
         return this.__item?.key;
     }
-    override get label() {
-        return this.__item?.label;
-    }
     override get image() {
         return this.__item?.image;
     }

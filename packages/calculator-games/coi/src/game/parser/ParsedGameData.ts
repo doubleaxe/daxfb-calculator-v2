@@ -1,4 +1,4 @@
-import type { GameItemLocale, RecipeIOOptions } from '@daxfb/core/game/parser/ParsedGameData.js';
+import type { RecipeIOOptions } from '@daxfb/core/game/parser/ParsedGameData.js';
 import {
     GameDataBaseImpl,
     GameItemBaseImpl,
@@ -28,8 +28,8 @@ export class GameItemCoiImpl extends GameItemBaseImpl implements GameItemCoiJson
 
     type2: number;
 
-    constructor(_item: GameItemCoiJson, _locale: GameItemLocale, order: number) {
-        super(_item, _locale, order);
+    constructor(_item: GameItemCoiJson, order: number) {
+        super(_item, order);
 
         this.type2 = _item.type2 ?? GameItemSpecialTypeCoi.Unknown;
     }
@@ -91,7 +91,7 @@ export class ParsedGameDataCoiImpl extends ParsedGameDataBaseImpl<
     constructor(gameData: GameDataCoiJson) {
         super(
             gameData,
-            (item, locale, order) => new GameItemCoiImpl(item, locale, order),
+            (item, order) => new GameItemCoiImpl(item, order),
             (recipe) =>
                 new GameRecipeDictionaryCoiImpl(
                     recipe ?? {

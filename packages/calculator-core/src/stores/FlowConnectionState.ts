@@ -1,4 +1,5 @@
 import type { InterfaceOf } from '@daxfb/shared/types/UtilityTypes.js';
+import { getLocalization } from '@daxfb/ui-shared/stores/LocalizationStore.js';
 import { createInjectionState } from '@vueuse/core';
 import { reactive } from 'vue';
 
@@ -61,6 +62,7 @@ export class FlowConnectionStateImpl {
     }
 
     startConnection(source: RecipeIOModelBase, connectionMode: ConnectionMode) {
+        const { gameTranslation } = getLocalization();
         const flowChartModel = this.flowChartModel;
         this.source = source;
         source.status = EdgeStatus.ConnectionOrigin;
@@ -83,7 +85,7 @@ export class FlowConnectionStateImpl {
         }
 
         this.connectionMode = connectionMode;
-        this.statusBarStore.setSelectedItem(source.label);
+        this.statusBarStore.setSelectedItem(gameTranslation(source.key));
     }
 }
 
