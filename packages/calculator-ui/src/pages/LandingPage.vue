@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { vstack } from '@daxfb/styles/patterns';
+import { hstack, vstack } from '@daxfb/styles/patterns';
 import { prose } from '@daxfb/styles/recipes';
 import { GameIdParam, GameIds, setCurrentGameId } from '@daxfb/ui-shared/stores/GameIdStore.js';
+import DarkModeToggle from '@daxfb/ui-shared/ui/DarkModeToggle.vue';
+import LocaleSelector from '@daxfb/ui-shared/ui/LocaleSelector.vue';
 import Panel from 'primevue/panel';
 
 setCurrentGameId(undefined);
@@ -17,7 +19,10 @@ setCurrentGameId(undefined);
             })
         "
     >
-        <div />
+        <div :class="hstack({ justifyContent: 'flex-end', alignItems: 'center', width: 'full', gap: '2' })">
+            <LocaleSelector />
+            <DarkModeToggle />
+        </div>
         <Panel
             :class="
                 vstack({

@@ -25,8 +25,11 @@
   },
   "dependencies": {
     "@daxfb/shared": "workspace:*",
+    "@daxfb/styles": "workspace:*",
+    "@phosphor-icons/vue": "catalog:",
     "@vueuse/core": "catalog:",
     "i18next": "catalog:",
+    "primevue": "catalog:",
     "tslib": "catalog:",
     "vite": "catalog:",
     "vue": "catalog:",

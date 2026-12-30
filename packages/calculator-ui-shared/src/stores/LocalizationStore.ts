@@ -360,6 +360,7 @@ function createLocalization() {
         initGameLocales,
         selectLocale,
         busy,
+        selectedLocale,
         supportedClassifiers: computed(() =>
             [...supportedClassifiers.value.values()].sort((a, b) => a.key.localeCompare(b.key))
         ),

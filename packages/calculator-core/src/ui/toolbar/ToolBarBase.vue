@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useHistoryManager } from '@daxfb/core/game/actions/index.js';
-import { css } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
-import { useDarkModeStore } from '@daxfb/ui-shared/stores/DarkModeStore.js';
 import { GameIdParam, getCurrentGameId } from '@daxfb/ui-shared/stores/GameIdStore.js';
+import DarkModeToggle from '@daxfb/ui-shared/ui/DarkModeToggle.vue';
+import LocaleSelector from '@daxfb/ui-shared/ui/LocaleSelector.vue';
 import {
     PhArrowSquareIn,
     PhArrowUUpLeft,
@@ -11,9 +11,7 @@ import {
     PhHouse,
     PhList,
     PhListBullets,
-    PhMoon,
     PhShareFat,
-    PhSun,
     PhX,
 } from '@phosphor-icons/vue';
 import { useEventListener } from '@vueuse/core';
@@ -31,7 +29,6 @@ import ToolBarMenuBase from './ToolBarMenuBase.vue';
 
 const factoryPaletteState = useFactoryPaletteState();
 const summaryPanelState = useSummaryPanelState();
-const isDark = useDarkModeStore();
 const historyManager = useHistoryManager();
 
 const exportDialogVisible = ref(false);
@@ -146,19 +143,8 @@ function toggleSummary() {
                 </template>
             </Button>
             <Divider layout="vertical" />
-            <Button
-                :class="css({ color: isDark ? 'yellow.300' : 'blue.600' })"
-                aria-label="Toggle color scheme"
-                severity="contrast"
-                variant="text"
-                rounded
-                @click="isDark = !isDark"
-            >
-                <template #icon>
-                    <PhSun v-if="isDark" />
-                    <PhMoon v-else />
-                </template>
-            </Button>
+            <LocaleSelector />
+            <DarkModeToggle />
             <Button aria-label="Toggle summary" severity="contrast" variant="text" rounded @click="toggleSummary()">
                 <template #icon>
                     <PhListBullets />
