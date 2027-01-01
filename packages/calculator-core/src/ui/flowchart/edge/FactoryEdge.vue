@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { css } from '@daxfb/styles/css';
+import { useDarkModeStore } from '@daxfb/ui-shared/stores/DarkModeStore.js';
 import { BaseEdge, getBezierPath } from '@xyflow/vue';
 import { computed } from 'vue';
 
@@ -14,7 +15,9 @@ defineOptions({
 });
 
 const flowChartModel = useFlowChartModelBase();
+const isDark = useDarkModeStore();
 const data = computed(() => flowChartModel.linkById(props.id));
+const color = computed(() => data.value?.getColor(isDark.value));
 
 const edgePath = computed(() => {
     const [path] = getBezierPath({
@@ -39,6 +42,7 @@ const edgePath = computed(() => {
                 fill: 'none',
             })
         "
+        :style="{ stroke: color }"
         :path="edgePath"
         v-bind="{ [FactoryEdgeDataAttribute]: '' }"
     />

@@ -45,7 +45,7 @@ const selectedKey = computed({
 <template>
     <Select
         v-model="selectedKey"
-        :class="css({ maxWidth: '[12rem]' })"
+        :class="css({ maxWidth: '32' })"
         :options="options"
         option-label="label"
         option-value="key"

@@ -30,6 +30,9 @@ export abstract class IOLinkModelBaseImpl {
     get flow() {
         return this.__flow;
     }
+    getColor(isDarkMode: boolean) {
+        return this.__input.getColor(isDarkMode);
+    }
 
     setFlow(flow: number | undefined) {
         this.__flow = flow;

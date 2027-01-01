@@ -5,13 +5,15 @@ import InitApplication from '@daxfb/ui-shared/ui/InitApplication.vue';
 import ProgressSpinner from 'primevue/progressspinner';
 import { computed, defineAsyncComponent, onBeforeUnmount, onErrorCaptured, onMounted, ref } from 'vue';
 
+import _LandingPage from './pages/LandingPage.vue';
+
 const hasLoaded = ref(false);
 const asyncOptions = {
     delay: 200,
 };
 
 const LandingPage = defineAsyncComponent({
-    loader: () => import('./pages/LandingPage.vue'),
+    loader: () => Promise.resolve(_LandingPage),
     ...asyncOptions,
 });
 const CoiGamePage = defineAsyncComponent({

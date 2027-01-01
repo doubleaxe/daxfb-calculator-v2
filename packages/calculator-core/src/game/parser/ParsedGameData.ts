@@ -20,6 +20,7 @@ export type CreateGameItem<ITMJ extends GameItemBaseJson, ITM extends GameItemBa
     order: number
 ) => ITM;
 export abstract class GameItemBaseImpl implements GameItemBaseJson {
+    color?: string[];
     cost?: GameItemRefBaseJson[];
     flags: number;
     image?: GameItemImageJson;

@@ -22,6 +22,12 @@ export class ItemModelBaseImpl {
     get image() {
         return this.__item?.image;
     }
+    getColor(isDarkMode: boolean) {
+        const color = this.__item?.color;
+        const colorLight = color?.[0];
+        if (!isDarkMode) return colorLight;
+        return color?.[0] ?? colorLight;
+    }
     get type() {
         return this.__item?.type;
     }

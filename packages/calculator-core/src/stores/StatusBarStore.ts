@@ -2,14 +2,16 @@ import type { InterfaceOf } from '@daxfb/shared/types/UtilityTypes.js';
 import { createInjectionState } from '@vueuse/core';
 import { reactive } from 'vue';
 
-export class StatusBarStoreImpl {
-    hoveredItem: string | undefined;
-    selectedItem: string | undefined;
+type StatusBarRender = () => string;
 
-    setHoveredItem(item: string | undefined) {
+export class StatusBarStoreImpl {
+    hoveredItem: StatusBarRender | undefined;
+    selectedItem: StatusBarRender | undefined;
+
+    setHoveredItem(item: StatusBarRender | undefined) {
         this.hoveredItem = item;
     }
-    setSelectedItem(item: string | undefined) {
+    setSelectedItem(item: StatusBarRender | undefined) {
         this.selectedItem = item;
     }
 }

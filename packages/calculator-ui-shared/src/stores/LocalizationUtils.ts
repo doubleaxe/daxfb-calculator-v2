@@ -58,11 +58,11 @@ export function chooseLocale<T extends SupportedLocaleWithKey>(
 ) {
     let found: T | undefined;
     for (const preferredLocale of preferedLocales) {
-        let locale = preferredLocale?.locale;
+        const locale = preferredLocale?.locale;
         const classifier = preferredLocale?.classifier;
         if (!locale) continue;
 
-        const parts: string[] = [];
+        let parts: string[] = [];
         try {
             // remove insignificant parts if any
             const localeObj = new Intl.Locale(locale);
@@ -76,11 +76,10 @@ export function chooseLocale<T extends SupportedLocaleWithKey>(
             }
         } catch {
             /**/
-            while (locale) {
-                parts.push(locale);
-                if (!locale.includes('-')) break;
-                locale = locale.replace(/-[^-]+$/, '');
-            }
+            parts = locale.split('-').reduce<string[]>((acc, _, i, arr) => {
+                acc.push(arr.slice(0, arr.length - i).join('-'));
+                return acc;
+            }, []);
         }
         for (const part of parts) {
             if (classifier) {

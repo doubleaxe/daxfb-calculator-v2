@@ -85,7 +85,7 @@ export class FlowConnectionStateImpl {
         }
 
         this.connectionMode = connectionMode;
-        this.statusBarStore.setSelectedItem(gameTranslation(source.key));
+        this.statusBarStore.setSelectedItem(() => gameTranslation(source.key));
     }
 }
 

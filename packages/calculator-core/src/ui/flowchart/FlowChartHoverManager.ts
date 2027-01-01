@@ -20,7 +20,7 @@ export default function useFlowChartHoverManager(flowChartModel: FlowChartModelB
 
     function onPointerOver(evt: PointerEvent) {
         const { gameTranslation } = getLocalization();
-        statusBarStore.setHoveredItem(gameTranslation(factoryFromEvent(evt.target)?.key));
+        statusBarStore.setHoveredItem(() => gameTranslation(factoryFromEvent(evt.target)?.key));
     }
 
     useFlowChartEvents(() => [flowChartModel.events.on('panePointerLeave', onPointerLeave)]);

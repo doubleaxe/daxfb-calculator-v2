@@ -29,7 +29,7 @@ useDragDropMonitor({
             dragItem.value = draggedFactory;
             factoryPaletteState.setSelectedFactory(undefined);
             statusBarStore.setHoveredItem(undefined);
-            statusBarStore.setSelectedItem(gameTranslation(draggedFactory?.key ?? ''));
+            statusBarStore.setSelectedItem(() => gameTranslation(draggedFactory?.key ?? ''));
         }
     },
     onDragEnd() {
@@ -52,11 +52,11 @@ function handleItemClick(factory: GameItemBase | undefined) {
     }
     const selectedFactory = factoryPaletteState.selectedFactory === factory ? undefined : factory;
     factoryPaletteState.setSelectedFactory(selectedFactory);
-    statusBarStore.setSelectedItem(gameTranslation(selectedFactory?.key));
+    statusBarStore.setSelectedItem(() => gameTranslation(selectedFactory?.key));
 }
 
 function handleItemHover(evt: PointerEvent) {
-    statusBarStore.setHoveredItem(gameTranslation(factoryFromEvent(evt.target)?.key));
+    statusBarStore.setHoveredItem(() => gameTranslation(factoryFromEvent(evt.target)?.key));
 }
 
 function handleItemLeave() {

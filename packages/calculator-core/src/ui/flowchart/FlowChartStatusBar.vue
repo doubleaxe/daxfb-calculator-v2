@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { css } from '@daxfb/styles/css';
 import { hstack } from '@daxfb/styles/patterns';
+import { computed } from 'vue';
 
 import { useStatusBarStore } from '#core/stores/StatusBarStore.js';
 
 const statusBarStore = useStatusBarStore();
+const hoveredItem = computed(() => statusBarStore.hoveredItem?.());
+const selectedItem = computed(() => statusBarStore.selectedItem?.());
 </script>
 
 <template>
@@ -42,7 +45,7 @@ const statusBarStore = useStatusBarStore();
                     })
                 "
             >
-                {{ statusBarStore.hoveredItem }}
+                {{ hoveredItem }}
             </span>
         </div>
         <div
@@ -66,7 +69,7 @@ const statusBarStore = useStatusBarStore();
                     })
                 "
             >
-                {{ statusBarStore.selectedItem }}
+                {{ selectedItem }}
             </span>
         </div>
     </div>
